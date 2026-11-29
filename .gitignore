@@ -7,3 +7,17 @@ scripts/verify-*.mjs
 
 # 本机字体验证记录，不提交或发布
 docs/local-font/
+
+# 本地隐私数据、运行时状态与密钥凭证防护
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*credentials*.json
+settings.json
+config.json
+.agy-install.json
+plugin_data/
+sidecar_data/
