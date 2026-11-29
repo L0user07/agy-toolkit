@@ -10,6 +10,7 @@ import { createExchangeRateStore } from '../../lib/pricing.mjs';
 import { configureLaunchers, createColdStartRelaunchCoordinator, isRemoteSshEnvironment, manualLaunchCommand, maybePromptPostUpdateRelaunch, recordDebugPortReady, recordProxyReady, resetProxyAutoRelaunchCircuit, scheduleRelaunchWithDebugPort, verifyRelaunchStarted } from '../../lib/launcher.mjs';
 import { checkProxyPortOpen, inspectProxyRuntime } from '../../lib/proxy.mjs';
 import { startSidecarWebUi } from '../../lib/sidecar-ui.mjs';
+import { createPrismService } from '../../lib/prism-service.mjs';
 import { checkForUpdates } from '../../lib/updates.mjs';
 import { startUpdate, updateStatus } from '../../lib/update-manager.mjs';
 
@@ -19,7 +20,7 @@ const isDirectRun = (() => {
   if (!process.argv[1]) return false;
   const norm = p => {
     let resolved = p;
-    try { resolved = realpathSync(p); } catch {}
+    try { resolved = realpathSync(p); } catch (caughtErr) { void caughtErr; }
     return process.platform === 'win32' ? resolved.toLowerCase() : resolved;
   };
   return norm(fileURLToPath(import.meta.url)) === norm(process.argv[1]);
@@ -29,8 +30,12 @@ if (isDirectRun) {
   const paths = installationPaths();
   const settings = createSettingsStore();
   const fxStore = createExchangeRateStore(paths.data, { home: paths.home, env: process.env });
-  if (settings.get().currency === 'CNY') void fxStore.refresh().catch(() => {});
+  if (settings.get().currency === 'CNY') void fxStore.refresh().catch(fxError => { void fxError; });
   const remoteSsh = isRemoteSshEnvironment();
+  const prismService = remoteSsh ? null : createPrismService({ dataDir: paths.data, home: paths.home, env: process.env });
+  if (prismService) {
+    void prismService.ensureReady().catch(prismInitErr => { void prismInitErr; });
+  }
   let missingPortPolls = 0, shortcutsHealed = false, everConnectedDebugPort = false;
   const relaunchCoordinator = createColdStartRelaunchCoordinator({
     dataDir: paths.data,
@@ -73,7 +78,7 @@ if (isDirectRun) {
         waitTimer.unref?.();
         return;
       }
-      try { configureLaunchers({ home: paths.home, dataDir: paths.data }); } catch {}
+      try { configureLaunchers({ home: paths.home, dataDir: paths.data }); } catch (caughtErr) { void caughtErr; }
     };
     const t = setTimeout(run, 0);
     t.unref?.();
@@ -82,7 +87,7 @@ if (isDirectRun) {
     const bootSettings = settings.get();
     const bootProxy = inspectProxyRuntime(bootSettings, process.env);
     if (bootProxy.reason === 'active') {
-      try { recordProxyReady({ dataDir: paths.data }); } catch {}
+      try { recordProxyReady({ dataDir: paths.data }); } catch (caughtErr) { void caughtErr; }
     } else if (bootSettings.enabled !== false && needsBootProxyRelaunch(bootProxy)) {
       void attemptBootProxy(0);
     }
@@ -91,6 +96,7 @@ if (isDirectRun) {
     parseSessionData,
     dataDir: paths.data,
     fxStore,
+    prismService,
     home: paths.home,
     onDebugPortReady() {
       const wasConnected = everConnectedDebugPort;
@@ -100,7 +106,7 @@ if (isDirectRun) {
       const runtime = cur ? inspectProxyRuntime(cur, process.env) : null;
       const needsProxy = Boolean(runtime && needsBootProxyRelaunch(runtime));
       if (!wasConnected) {
-        try { recordDebugPortReady({ dataDir: paths.data, preserveBlocked: needsProxy }); } catch {}
+        try { recordDebugPortReady({ dataDir: paths.data, preserveBlocked: needsProxy }); } catch (caughtErr) { void caughtErr; }
       }
       if (
         !remoteSsh &&
@@ -162,7 +168,7 @@ if (isDirectRun) {
     },
     onRelaunch: async () => {
       if (remoteSsh) return { scheduled: false, reason: 'ssh-remote' };
-      try { resetProxyAutoRelaunchCircuit(paths.data); } catch {}
+      try { resetProxyAutoRelaunchCircuit(paths.data); } catch (caughtErr) { void caughtErr; }
       const scheduled = scheduleRelaunchWithDebugPort({ dataDir: paths.data, home: paths.home });
       return verifyRelaunchStarted(scheduled, { dataDir: paths.data });
     },
@@ -175,8 +181,9 @@ if (isDirectRun) {
     },
     onCheckUpdate: () => checkForUpdates({ currentVersion: version }),
     onInstallUpdate: ({ version: expectedVersion } = {}) => startUpdate({ currentVersion: version, expectedVersion }),
-    onUpdateStatus: () => updateStatus(undefined, version)
+    onUpdateStatus: () => updateStatus(undefined, version),
+    prismService
   }).catch(() => async () => {});
   const close = await serveRuntime({ directory: join(paths.data, 'runtime'), version, stop, health: stop.health });
-  for (const event of ['SIGINT', 'SIGTERM']) process.on(event, async () => { await stop(); await closeWebUi(); await close(); process.exit(0); });
+  for (const event of ['SIGINT', 'SIGTERM']) process.on(event, async () => { await stop(); await prismService?.close(); await closeWebUi(); await close(); process.exit(0); });
 }

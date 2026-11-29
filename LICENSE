@@ -19,3 +19,21 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+---
+
+Third-Party Attribution
+
+Selected Chinese UI localization entries, welcome greeting patterns, dynamic
+UI label templates, and native-language thinking prompt rules are adapted from
+guuguo/antigravity-zh-launcher (https://github.com/guuguo/antigravity-zh-launcher),
+licensed under the MIT License:
+
+Copyright (c) 2026 guuguo
+
+Wallpaper Prism liquid glass skin engine, media server, Steam Workshop / scene
+extractor, Studio UI, and Zero-Enable Ephemeral CDP bridge are adapted from
+azwosile/agy-wallpaper-prism (https://github.com/azwosile/agy-wallpaper-prism),
+licensed under the MIT License:
+
+Copyright (c) 2026 Antigravity Prism Contributors
