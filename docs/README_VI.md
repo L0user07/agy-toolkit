@@ -1,13 +1,13 @@
 <div align="center">
-  <img src="../assets/logo.svg" width="72" height="72" alt="Agy Powertools Logo" />
-  <h1>Agy Powertools</h1>
+  <img src="../assets/logo.svg" width="72" height="72" alt="Agy Toolkit Logo" />
+  <h1>Agy Toolkit</h1>
   <p><strong>Plugin mở rộng giao diện nguyên bản cho Antigravity 2.0</strong></p>
   <p>Giao diện đa ngôn ngữ, thống kê Context &amp; mức sử dụng, bố cục gọn, phân nhánh &amp; sửa tin nhắn, chuyển đổi nhiều tài khoản, Proxy không cần TUN, hỗ trợ SSH &amp; WSL2</p>
   <!-- plugin-badges:start -->
   <p>
-    <a href="https://github.com/WhiteBr1ck/agy-powertools/releases"><img src="https://img.shields.io/github/v/release/WhiteBr1ck/agy-powertools?label=Release&color=2563eb" height="20" alt="Release" /></a>
-    <a href="https://github.com/WhiteBr1ck/agy-powertools/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/WhiteBr1ck/agy-powertools/ci.yml?label=CI" height="20" alt="CI" /></a>
-    <a href="../LICENSE"><img src="https://img.shields.io/github/license/WhiteBr1ck/agy-powertools?label=License&color=16a34a" height="20" alt="MIT License" /></a>
+    <a href="https://github.com/WhiteBr1ck/agy-toolkit/releases"><img src="https://img.shields.io/github/v/release/WhiteBr1ck/agy-toolkit?label=Release&color=2563eb" height="20" alt="Release" /></a>
+    <a href="https://github.com/WhiteBr1ck/agy-toolkit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/WhiteBr1ck/agy-toolkit/ci.yml?label=CI" height="20" alt="CI" /></a>
+    <a href="../LICENSE"><img src="https://img.shields.io/github/license/WhiteBr1ck/agy-toolkit?label=License&color=16a34a" height="20" alt="MIT License" /></a>
     <img src="https://img.shields.io/badge/Antigravity-2.35.0-0f172a" height="20" alt="Antigravity 2.35.0" />
     <img src="https://img.shields.io/badge/Node.js-%3E%3D22.13-339933" height="20" alt="Node.js >= 22.13" />
     <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20WSL2-475569" height="20" alt="Platform" />
@@ -24,7 +24,7 @@
 </div>
 
 <p align="center">
-  <img src="./images/hero-workspace.png" alt="Giao diện làm việc Agy Powertools" width="100%" />
+  <img src="./images/hero-workspace.png" alt="Giao diện làm việc Agy Toolkit" width="100%" />
 </p>
 
 > Gắn vào Antigravity 2.0 qua giao diện debug cục bộ và chỉ đọc các tệp session SQLite và JSONL cục bộ ở chế độ chỉ đọc. Plugin không sửa đổi tệp cài đặt của ứng dụng và không mở trang web bên ngoài.
@@ -129,13 +129,13 @@
 
 Gửi prompt sau cho Antigravity hoặc một coding agent cục bộ khác:
 
-> Please install Agy Powertools from https://github.com/WhiteBr1ck/agy-powertools . Read README_EN.md and docs/INSTALL_AGENT.md first, and run the unified installer provided by the project using local Node.js or Antigravity's bundled runtime. Keep all other plugins, account settings, and chat history intact, and do not force-close the running client. Verify the installed version afterward and remind me if a client restart is needed.
+> Please install Agy Toolkit from https://github.com/WhiteBr1ck/agy-toolkit . Read README_EN.md and docs/INSTALL_AGENT.md first, and run the unified installer provided by the project using local Node.js or Antigravity's bundled runtime. Keep all other plugins, account settings, and chat history intact, and do not force-close the running client. Verify the installed version afterward and remind me if a client restart is needed.
 
 Xem thêm chi tiết tại [Hướng dẫn cài đặt cho Agent](INSTALL_AGENT.md).
 
 ### Cách 2: Cài qua dòng lệnh
 
-Tải và giải nén bản ZIP mới nhất từ [Releases](https://github.com/WhiteBr1ck/agy-powertools/releases) (hoặc clone repository này), sau đó chạy:
+Tải và giải nén bản ZIP mới nhất từ [Releases](https://github.com/WhiteBr1ck/agy-toolkit/releases) (hoặc clone repository này), sau đó chạy:
 
 ```powershell
 # Windows (PowerShell)
@@ -219,8 +219,8 @@ Mọi thiết lập áp dụng trực tiếp trong **Powertools -> Cài đặt**
 | `ANTIGRAVITY_USER_DATA_DIR` | Thư mục dữ liệu người dùng Antigravity tùy chỉnh cho profile tách biệt |
 | `ANTIGRAVITY_CLI_DATA_DIR` | Thư mục dữ liệu `agy` CLI tùy chỉnh (mặc định `~/.gemini/antigravity-cli`) |
 | `ANTIGRAVITY_CDP_PORT_FILE` | Đường dẫn chỉ định tới `DevToolsActivePort` (cũng hỗ trợ `AGY_BROWSER_ACTIVE_PORT_FILE`) |
-| `~/.gemini/config/plugins/agy-powertools/` | Thư mục chứa tệp plugin và script thực thi đã cài |
-| `~/.gemini/antigravity/plugin_data/agy-powertools/` | Dữ liệu cài đặt đã lưu, metadata tài khoản, mẫu Quota và bộ nhớ đệm bảng giá |
+| `~/.gemini/config/plugins/agy-toolkit/` | Thư mục chứa tệp plugin và script thực thi đã cài |
+| `~/.gemini/antigravity/plugin_data/agy-toolkit/` | Dữ liệu cài đặt đã lưu, metadata tài khoản, mẫu Quota và bộ nhớ đệm bảng giá |
 
 </details>
 
@@ -252,7 +252,7 @@ Mọi thiết lập áp dụng trực tiếp trong **Powertools -> Cài đặt**
 - **Sửa lỗi trình khởi chạy trực tiếp macOS không phản hồi và tình trạng đăng xuất khi tự động khởi động lại lúc khởi chạy lạnh (closes #126, closes #128, gộp PR #129, cảm ơn `@statertly-pixel`)**:
   - Lọc bỏ các tệp thực thi Electron Helper (`Antigravity Helper`) khỏi `RECORDED_NODE` / `nodePath` và tự động sửa chữa gói `.app` khởi chạy bị hỏng đã tạo trước đó khi nâng cấp (#126 / PR #129);
   - Bổ sung thời gian chờ ổn định khi khởi chạy lạnh (`missingPortPolls >= 2`) trước khi tự động khởi động lại trên macOS, đóng gọn tiến trình chính trước và đợi toàn bộ cây tiến trình `.app/Contents/` (bao gồm các Helper trong `Contents/Frameworks/` và `language_server`) thoát hoàn toàn rồi mới khởi chạy lại một phiên bản duy nhất (bỏ cờ `-n` ở `/usr/bin/open` và dọn sạch biến môi trường dư thừa trong `cleanGuiEnv`).
-- **Bộ nhớ đệm sự kiện DB tăng dần lưu bền vững trên đĩa và tăng tốc mạnh RPC bảng điều khiển / hạn mức (gộp và gia cố PR #122, cảm ơn `@lnb-git`)**: Lưu bền vững các mục sự kiện tăng dần theo dấu vân tay `.db/-wal` vào `plugin_data/agy-powertools/db-events-cache.json`, tránh việc `dashboard` và `quota.observe` buộc quét lại toàn bộ SQLite không cần thiết; gia cố thêm kiểm tra tên tệp bộ nhớ đệm bằng biểu thức chính quy, kiểm duyệt và chuẩn hóa lược đồ sự kiện sau giải tuần tự cùng ghi đĩa ngay lập tức khi có `force: true`.
+- **Bộ nhớ đệm sự kiện DB tăng dần lưu bền vững trên đĩa và tăng tốc mạnh RPC bảng điều khiển / hạn mức (gộp và gia cố PR #122, cảm ơn `@lnb-git`)**: Lưu bền vững các mục sự kiện tăng dần theo dấu vân tay `.db/-wal` vào `plugin_data/agy-toolkit/db-events-cache.json`, tránh việc `dashboard` và `quota.observe` buộc quét lại toàn bộ SQLite không cần thiết; gia cố thêm kiểm tra tên tệp bộ nhớ đệm bằng biểu thức chính quy, kiểm duyệt và chuẩn hóa lược đồ sự kiện sau giải tuần tự cùng ghi đĩa ngay lập tức khi có `force: true`.
 - **Bổ sung bản địa hóa tiếng Bồ Đào Nha Brazil (`pt-BR`), mở rộng lên 11 ngôn ngữ giao diện (gộp và hoàn thiện PR #123, cảm ơn `@weesrnp`)**: Hoàn tất 100% đối chiếu toàn bộ 724 mục `uiEntries` của `v2.17.1` cho `pt-BR`, tích hợp dịch và phát hiện bỏ qua tiếng Bồ Đào Nha trong [lib/translator.mjs](../lib/translator.mjs), biên dịch lại thành phần lịch [lib/calendar-vendor.js](../lib/calendar-vendor.js) có `ptBR`, bổ sung [docs/README_PT_BR.md](README_PT_BR.md) và cập nhật `Português (BR)` trên thanh chuyển ngôn ngữ của toàn bộ 11 tệp README.
 
 ### v2.17.0
@@ -271,7 +271,7 @@ Mọi thiết lập áp dụng trực tiếp trong **Powertools -> Cài đặt**
 
 ### v2.16.14
 - **Sửa lỗi hồi quy chuyển đổi tài khoản trên Windows báo `process-list-unavailable` và bỏ qua bước khôi phục thông tin đăng nhập (closes #120)**: Viết lại `listWindowsCredentialWriters()` trong [relaunch-worker.mjs](../scripts/relaunch-worker.mjs) để tránh hết thời gian chờ do quét không giới hạn `tasklist /FI USERNAME`, bằng cách chạy trước lệnh toàn phần tốc độ cao `tasklist /FO CSV /NH`, bỏ qua `PID 0` (`System Idle Process`) không khớp, và chỉ truy vấn thu hẹp theo từng cặp `IMAGENAME + USERNAME` trùng khớp (có hỗ trợ thông báo không tìm thấy bản địa hóa) khi còn tiến trình ghi thông tin đăng nhập.
-- **Sửa lỗi khởi động lại kèm Proxy trên WSL2 và vòng lặp sai lệch trạng thái `not-applied` (closes #113)**: Luôn sao chép `relaunch-worker.mjs` sang thư mục `%TEMP%` của Windows cùng `cwd` tương ứng (tránh treo đường dẫn 9P UNC vượt quá timeout ACK 6 giây), chuyển tiếp và kiểm duyệt danh sách cho phép cho `--wsl-distro=<distro>`, đồng thời trong [relaunch-worker.mjs](../scripts/relaunch-worker.mjs) truyền một chiều và tự động dọn dẹp các biến môi trường proxy, `AGY_POWERTOOLS_PROXY_SPEC` cùng `GODEBUG` qua các mục `WSLENV` `/u` đối với tác vụ WSL2.
+- **Sửa lỗi khởi động lại kèm Proxy trên WSL2 và vòng lặp sai lệch trạng thái `not-applied` (closes #113)**: Luôn sao chép `relaunch-worker.mjs` sang thư mục `%TEMP%` của Windows cùng `cwd` tương ứng (tránh treo đường dẫn 9P UNC vượt quá timeout ACK 6 giây), chuyển tiếp và kiểm duyệt danh sách cho phép cho `--wsl-distro=<distro>`, đồng thời trong [relaunch-worker.mjs](../scripts/relaunch-worker.mjs) truyền một chiều và tự động dọn dẹp các biến môi trường proxy, `AGY_TOOLKIT_PROXY_SPEC` cùng `GODEBUG` qua các mục `WSLENV` `/u` đối với tác vụ WSL2.
 - **Ưu tiên phát hiện runtime Node 22.5+ hỗ trợ `node:sqlite` trên máy chủ SSH từ xa (gộp PR #117, cảm ơn `@dubhe`)**: Cập nhật [ssh-remote.mjs](../lib/ssh-remote.mjs) để dò qua `nvm`, `fnm`, `mise`, `asdf`, `volta` và `~/.antigravity-hub-server/bin/agy-node` nhằm chọn phiên bản Node cao nhất hỗ trợ `node:sqlite`, bổ sung lọc khớp neo theo phân đoạn phiên bản và đảm bảo an toàn với `set -e`.
 
 ### v2.16.13
@@ -331,5 +331,5 @@ Xem toàn bộ lịch sử phiên bản đầy đủ tại [README_EN.md](../REA
 ## Giấy phép & liên kết
 
 - **Giấy phép**: [MIT License](../LICENSE) (lịch chọn khoảng ngày tùy biến từ HextaUI dùng `react-day-picker` và `date-fns`; xem [lib/vendor/NOTICE.txt](../lib/vendor/NOTICE.txt))
-- **Báo lỗi**: [GitHub Issues](https://github.com/WhiteBr1ck/agy-powertools/issues) (vui lòng ghi rõ hệ điều hành, phiên bản Antigravity và phiên bản plugin)
+- **Báo lỗi**: [GitHub Issues](https://github.com/WhiteBr1ck/agy-toolkit/issues) (vui lòng ghi rõ hệ điều hành, phiên bản Antigravity và phiên bản plugin)
 - **Cộng đồng**: [LINUX DO](https://linux.do/)

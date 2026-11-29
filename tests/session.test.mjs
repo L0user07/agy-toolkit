@@ -333,7 +333,7 @@ test('parseSessionData and pricedSession count CHECKPOINT compaction tokens and 
     assert.equal(parsed.telemetry.latestTps, 150);
     assert.equal(parsed.telemetry.peakTps, 150);
 
-    const rates = createPricingStore(join(root, 'plugin_data', 'agy-powertools')).get().rates;
+    const rates = createPricingStore(join(root, 'plugin_data', 'agy-toolkit')).get().rates;
     const priced = pricedSession(parsed, rates, { pricingMode: 'standard' });
     const expectedTurn1Cost = ((4000 + 2000) * 3 + (400000 + 20000) * 0.15 + (300 + 600) * 15) / 1e6;
     const expectedCpCost = ((300000 + 200000) * 1.5 + (3000 + 4000) * 7.5) / 1e6;

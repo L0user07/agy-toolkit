@@ -11,7 +11,7 @@ test('migrateLegacyPrismData copies legacy Wallpaper Prism config non-destructiv
   const root = mkdtempSync(join(tmpdir(), 'agy-prism-migrate-'));
   try {
     const legacyDir = join(root, '.gemini', 'antigravity', 'sidecar_data', 'agy-wallpaper-prism', 'prism_studio', 'data');
-    const targetDir = join(root, '.gemini', 'antigravity', 'plugin_data', 'agy-powertools', 'prism');
+    const targetDir = join(root, '.gemini', 'antigravity', 'plugin_data', 'agy-toolkit', 'prism');
     mkdirSync(join(legacyDir, 'presets'), { recursive: true });
     writeFileSync(join(legacyDir, 'config.json'), JSON.stringify({ preset: 'crystal', skinEnabled: true }), 'utf8');
     writeFileSync(join(legacyDir, 'presets', 'night.json'), JSON.stringify({ id: 'night', name: 'Night' }), 'utf8');

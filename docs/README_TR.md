@@ -1,13 +1,13 @@
 <div align="center">
-  <img src="../assets/logo.svg" width="72" height="72" alt="Agy Powertools Logo" />
-  <h1>Agy Powertools</h1>
+  <img src="../assets/logo.svg" width="72" height="72" alt="Agy Toolkit Logo" />
+  <h1>Agy Toolkit</h1>
   <p><strong>Antigravity 2.0 için yerel geliştirme eklentisi</strong></p>
   <p>Çok dilli arayüz, bağlam ve kullanım istatistikleri, kompakt düzen, sohbet dallandırma ve düzenleme, çoklu hesap geçişi, TUN'suz proxy, SSH ve WSL2 desteği</p>
   <!-- plugin-badges:start -->
   <p>
-    <a href="https://github.com/WhiteBr1ck/agy-powertools/releases"><img src="https://img.shields.io/github/v/release/WhiteBr1ck/agy-powertools?label=Release&color=2563eb" height="20" alt="Release" /></a>
-    <a href="https://github.com/WhiteBr1ck/agy-powertools/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/WhiteBr1ck/agy-powertools/ci.yml?label=CI" height="20" alt="CI" /></a>
-    <a href="../LICENSE"><img src="https://img.shields.io/github/license/WhiteBr1ck/agy-powertools?label=License&color=16a34a" height="20" alt="MIT License" /></a>
+    <a href="https://github.com/WhiteBr1ck/agy-toolkit/releases"><img src="https://img.shields.io/github/v/release/WhiteBr1ck/agy-toolkit?label=Release&color=2563eb" height="20" alt="Release" /></a>
+    <a href="https://github.com/WhiteBr1ck/agy-toolkit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/WhiteBr1ck/agy-toolkit/ci.yml?label=CI" height="20" alt="CI" /></a>
+    <a href="../LICENSE"><img src="https://img.shields.io/github/license/WhiteBr1ck/agy-toolkit?label=License&color=16a34a" height="20" alt="MIT License" /></a>
     <img src="https://img.shields.io/badge/Antigravity-2.35.0-0f172a" height="20" alt="Antigravity 2.35.0" />
     <img src="https://img.shields.io/badge/Node.js-%3E%3D22.13-339933" height="20" alt="Node.js >= 22.13" />
     <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20WSL2-475569" height="20" alt="Platform" />
@@ -24,7 +24,7 @@
 </div>
 
 <p align="center">
-  <img src="./images/hero-workspace.png" alt="Agy Powertools çalışma alanı" width="100%" />
+  <img src="./images/hero-workspace.png" alt="Agy Toolkit çalışma alanı" width="100%" />
 </p>
 
 > Yerel hata ayıklama arayüzü üzerinden Antigravity 2.0'a bağlanır ve yerel SQLite ile JSONL oturum dosyalarını salt okunur biçimde okur. İstemci kurulum dosyalarını değiştirmez ve harici web sayfaları açmaz.
@@ -129,13 +129,13 @@
 
 Antigravity'ye veya yerel bir kodlama ajanına şu istemi gönderin:
 
-> Please install Agy Powertools from https://github.com/WhiteBr1ck/agy-powertools . Read README_EN.md and docs/INSTALL_AGENT.md first, and run the unified installer provided by the project using local Node.js or Antigravity's bundled runtime. Keep all other plugins, account settings, and chat history intact, and do not force-close the running client. Verify the installed version afterward and remind me if a client restart is needed.
+> Please install Agy Toolkit from https://github.com/WhiteBr1ck/agy-toolkit . Read README_EN.md and docs/INSTALL_AGENT.md first, and run the unified installer provided by the project using local Node.js or Antigravity's bundled runtime. Keep all other plugins, account settings, and chat history intact, and do not force-close the running client. Verify the installed version afterward and remind me if a client restart is needed.
 
 Ayrıntılar için [Ajan kurulum rehberi](INSTALL_AGENT.md) dosyasına bakın.
 
 ### Seçenek 2: Komut Satırı
 
-[Releases](https://github.com/WhiteBr1ck/agy-powertools/releases) sayfasından en son ZIP paketini indirip çıkartın (veya bu repoyu klonlayın) ve çalıştırın:
+[Releases](https://github.com/WhiteBr1ck/agy-toolkit/releases) sayfasından en son ZIP paketini indirip çıkartın (veya bu repoyu klonlayın) ve çalıştırın:
 
 ```powershell
 # Windows (PowerShell)
@@ -205,8 +205,8 @@ Her ayar **Powertools -> Ayarlar** altında canlı olarak uygulanır ve otomatik
 | `ANTIGRAVITY_USER_DATA_DIR` | Yalıtılmış profiller için özel Antigravity kullanıcı veri dizini |
 | `ANTIGRAVITY_CLI_DATA_DIR` | Özel `agy` CLI veri dizini (varsayılan `~/.gemini/antigravity-cli`) |
 | `ANTIGRAVITY_CDP_PORT_FILE` | `DevToolsActivePort` için açık dosya yolu (`AGY_BROWSER_ACTIVE_PORT_FILE` da desteklenir) |
-| `~/.gemini/config/plugins/agy-powertools/` | Kurulu eklenti dosyaları ve çalışma zamanı betikleri |
-| `~/.gemini/antigravity/plugin_data/agy-powertools/` | Kayıtlı ayarlar, hesap üst verileri, kota örnekleri ve fiyat önbelleği |
+| `~/.gemini/config/plugins/agy-toolkit/` | Kurulu eklenti dosyaları ve çalışma zamanı betikleri |
+| `~/.gemini/antigravity/plugin_data/agy-toolkit/` | Kayıtlı ayarlar, hesap üst verileri, kota örnekleri ve fiyat önbelleği |
 
 </details>
 
@@ -256,5 +256,5 @@ Tam sürüm geçmişi için [README_EN.md](../README_EN.md#changelog) sayfasına
 ## Lisans ve Bağlantılar
 
 - **Lisans**: [MIT License](../LICENSE) (`react-day-picker` ve `date-fns` kullanan özel HextaUI tarih aralığı seçici için bkz. [lib/vendor/NOTICE.txt](../lib/vendor/NOTICE.txt))
-- **Hata Bildirimi**: [GitHub Issues](https://github.com/WhiteBr1ck/agy-powertools/issues) (lütfen işletim sistemini, Antigravity sürümünü ve eklenti sürümünü belirtin)
+- **Hata Bildirimi**: [GitHub Issues](https://github.com/WhiteBr1ck/agy-toolkit/issues) (lütfen işletim sistemini, Antigravity sürümünü ve eklenti sürümünü belirtin)
 - **Topluluk**: [LINUX DO](https://linux.do/)

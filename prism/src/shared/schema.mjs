@@ -1,12 +1,12 @@
 // Canonical shared schema, presets, color schemes, and sanitizers for agy-wallpaper-prism.
 // Shared across src/engine, src/host, src/studio-ui, sidecars/prism_studio, and test/verify-all.
 
-export const PLUGIN_ID = 'agy-powertools';
+export const PLUGIN_ID = 'agy-toolkit';
 export const PLUGIN_DISPLAY_NAME = 'Wallpaper Prism';
 export const PLUGIN_VERSION = '2.4.1';
 export const SIDECAR_ID = 'prism_studio';
-export const SIDECAR_URI = 'sidecar://agy-powertools/prism_studio/';
-export const CUSTOMIZATION_URI = 'customization://agy-powertools';
+export const SIDECAR_URI = 'sidecar://agy-toolkit/prism_studio/';
+export const CUSTOMIZATION_URI = 'customization://agy-toolkit';
 export const DEFAULT_DEBUG_PORT = 9339;
 
 export const PRISM_DOM = Object.freeze({

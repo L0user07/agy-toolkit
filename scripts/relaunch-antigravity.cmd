@@ -1,9 +1,9 @@
 @echo off
-title Agy Powertools - Restarting Antigravity
+title Agy Toolkit - Restarting Antigravity
 echo Restarting Antigravity...
 set "WORKER=%~dp0relaunch-worker.mjs"
 set "JOB=%~1"
-if "%JOB%"=="" set "JOB=%USERPROFILE%\.gemini\antigravity\plugin_data\agy-powertools\relaunch-job.json"
+if "%JOB%"=="" set "JOB=%USERPROFILE%\.gemini\antigravity\plugin_data\agy-toolkit\relaunch-job.json"
 where node.exe >nul 2>&1
 if not errorlevel 1 goto :run_node
 if exist "%APPDATA%\Antigravity\bin\agy-node.exe" goto :run_agynode_exe

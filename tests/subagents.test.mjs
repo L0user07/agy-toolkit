@@ -200,19 +200,19 @@ test('subagent stats sync prioritizes open composer, visible DOM nodes, and runn
       setEnabled() {}, setStageUpdates() {}, setEfficientIO() {}, setContextLimit() {}, setSidebarProjectLimit() {},
       dispose() {}
     },
-    __agyPowertoolsHost: raw => {
+    __agyToolkitHost: raw => {
       const msg = JSON.parse(raw);
       if (msg.method === 'settings.get') {
-        ctx.__agyPowertoolsReceive(msg.id, { enabled: true, subagentTelemetry: true });
+        ctx.__agyToolkitReceive(msg.id, { enabled: true, subagentTelemetry: true });
       } else if (msg.method === 'subagents.stats') {
         fetchedBatches.push(msg.conversationIds);
         const items = {};
         for (const id of msg.conversationIds) {
           items[id] = { conversationId: id, modelName: 'Gemini 4 Carbon', shortModel: 'Carbon', contextWindow: { usedPercent: 42, usedTokens: 42000 }, telemetry: { stepCount: 10, requestCount: 2, totalTokens: 50000 } };
         }
-        ctx.__agyPowertoolsReceive(msg.id, { items });
+        ctx.__agyToolkitReceive(msg.id, { items });
       } else {
-        ctx.__agyPowertoolsReceive(msg.id, {});
+        ctx.__agyToolkitReceive(msg.id, {});
       }
     }
   });
@@ -230,7 +230,7 @@ test('subagent stats sync prioritizes open composer, visible DOM nodes, and runn
   await new Promise(r => setImmediate(r));
   assert.ok(fetchedBatches.length >= 2, 'expected second incremental backfill batch');
   assert.ok(fetchedBatches[1].includes('sub-000'), 'expected oldest subagent backfilled in batch 2');
-  assert.equal(ctx.__agyPowertools.subagents.filter(s => s.stats).length, 75);
+  assert.equal(ctx.__agyToolkit.subagents.filter(s => s.stats).length, 75);
 
   // Subsequent steady-state refresh only polls the running subagent (#70), NOT all 75 completed subagents
   const beforePollCount = fetchedBatches.length;
@@ -239,7 +239,7 @@ test('subagent stats sync prioritizes open composer, visible DOM nodes, and runn
   if (fetchedBatches.length > beforePollCount) {
     assert.deepEqual(fetchedBatches.at(-1), ['sub-070']);
   }
-  ctx.__agyPowertools.dispose();
+  ctx.__agyToolkit.dispose();
 });
 
 test('Overview subagent rows stay single-line with expand proxy, live count observer, expand_more fallback, and full-title hover tooltip (Issue #132)', async () => {
@@ -467,12 +467,12 @@ test('Overview subagent rows stay single-line with expand proxy, live count obse
       setEnabled() {}, setStageUpdates() {}, setEfficientIO() {}, setContextLimit() {}, setSidebarProjectLimit() {},
       dispose() {}
     },
-    __agyPowertoolsHost: raw => {
+    __agyToolkitHost: raw => {
       const msg = JSON.parse(raw);
-      if (msg.method === 'settings.get') ctx.__agyPowertoolsReceive(msg.id, { ...currentSettings });
-      else if (msg.method === 'settings.set') { currentSettings = { ...currentSettings, ...msg.settings }; ctx.__agyPowertoolsReceive(msg.id, { ...currentSettings }); }
-      else if (msg.method === 'subagents.stats') ctx.__agyPowertoolsReceive(msg.id, { items: {} });
-      else ctx.__agyPowertoolsReceive(msg.id, {});
+      if (msg.method === 'settings.get') ctx.__agyToolkitReceive(msg.id, { ...currentSettings });
+      else if (msg.method === 'settings.set') { currentSettings = { ...currentSettings, ...msg.settings }; ctx.__agyToolkitReceive(msg.id, { ...currentSettings }); }
+      else if (msg.method === 'subagents.stats') ctx.__agyToolkitReceive(msg.id, { items: {} });
+      else ctx.__agyToolkitReceive(msg.id, {});
     }
   });
 
@@ -492,15 +492,15 @@ test('Overview subagent rows stay single-line with expand proxy, live count obse
   assert.equal(rowC.getAttribute('data-agy-subagent-expand-proxied'), null);
   assert.equal(nativeExpandA.parentElement, detailA);
 
-  const expandMountA = rowA.children.find(c => c.dataset.agyPowertoolsRoot === 'subagent-expand');
-  const badgeMountA = rowA.children.find(c => c.dataset.agyPowertoolsRoot === 'subagent-badge');
+  const expandMountA = rowA.children.find(c => c.dataset.agyToolkitRoot === 'subagent-expand');
+  const badgeMountA = rowA.children.find(c => c.dataset.agyToolkitRoot === 'subagent-badge');
   assert.ok(expandMountA && badgeMountA);
   assert.equal(expandMountA.className.includes('shrink-0'), true);
   assert.equal(expandMountA.className.includes('ml-auto'), false);
   assert.equal(badgeMountA.className.includes('ml-auto'), true);
   assert.deepEqual(rowA.children, [iconA, labelA, detailA, expandMountA, hoverActionsA, badgeMountA]);
-  assert.equal(rowB.children.some(c => c.dataset.agyPowertoolsRoot === 'subagent-expand'), false);
-  assert.equal(rowC.children.some(c => c.dataset.agyPowertoolsRoot === 'subagent-expand'), false);
+  assert.equal(rowB.children.some(c => c.dataset.agyToolkitRoot === 'subagent-expand'), false);
+  assert.equal(rowC.children.some(c => c.dataset.agyToolkitRoot === 'subagent-expand'), false);
 
   // 3. Full-title hover tooltip (data-pt-tip) is attached on detailEl / labelEl (and leaf title span), NEVER on row/badge
   assert.equal(detailA.getAttribute('data-pt-tip'), 'Project Orchestrator (gen3) Long Task Title (4 subagents)');
@@ -545,7 +545,7 @@ test('Overview subagent rows stay single-line with expand proxy, live count obse
   assert.equal(detailA.getAttribute('data-pt-tip'), 'Project Orchestrator (gen3) Long Task Title (7 个子智能体)');
 
   // 5. Row D verifies expand_more fallback (expanded=true), expand_less (expanded=false), and subagentList child-count fallback (2 children)
-  const expandMountD = rowD.children.find(c => c.dataset.agyPowertoolsRoot === 'subagent-expand');
+  const expandMountD = rowD.children.find(c => c.dataset.agyToolkitRoot === 'subagent-expand');
   const recD = mountedRoots.get(expandMountD);
   let treeD = renderElement(recD.lastElement, ctx);
   assert.equal(treeD.props['aria-expanded'], 'true', 'expand_more must resolve as expanded');
@@ -561,20 +561,20 @@ test('Overview subagent rows stay single-line with expand proxy, live count obse
   assert.equal(detailA.getAttribute('data-pt-tip'), null);
   assert.equal(labelA.getAttribute('data-pt-tip'), null);
   assert.equal(labelB.getAttribute('data-pt-tip'), null);
-  assert.equal(rowA.children.some(c => c.dataset.agyPowertoolsRoot), false);
+  assert.equal(rowA.children.some(c => c.dataset.agyToolkitRoot), false);
 
   await capturedPanelsEnv.change({ subagentTelemetry: true });
   assert.equal(rowA.getAttribute('data-agy-subagent-expand-proxied'), 'true');
   assert.ok(detailA.getAttribute('data-pt-tip'));
 
   // 7. Dispose removes all mounts, proxied attributes, and title tooltips cleanly
-  ctx.__agyPowertools.dispose();
+  ctx.__agyToolkit.dispose();
   assert.equal(rowA.getAttribute('data-agy-subagent-expand-proxied'), null);
   assert.equal(rowD.getAttribute('data-agy-subagent-expand-proxied'), null);
   assert.equal(detailA.getAttribute('data-pt-tip'), null);
   assert.equal(labelA.getAttribute('data-pt-tip'), null);
   assert.equal(labelB.getAttribute('data-pt-tip'), null);
   assert.equal(detailD.getAttribute('data-pt-tip'), null);
-  assert.equal(rowA.children.some(c => c.dataset.agyPowertoolsRoot), false);
+  assert.equal(rowA.children.some(c => c.dataset.agyToolkitRoot), false);
   assert.equal(nativeExpandA.parentElement, detailA);
 });

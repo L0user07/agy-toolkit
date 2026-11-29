@@ -1,13 +1,13 @@
 <div align="center">
-  <img src="../assets/logo.svg" width="72" height="72" alt="Agy Powertools Logo" />
-  <h1>Agy Powertools</h1>
+  <img src="../assets/logo.svg" width="72" height="72" alt="Agy Toolkit Logo" />
+  <h1>Agy Toolkit</h1>
   <p><strong>Antigravity 2.0 向けネイティブ拡張プラグイン</strong></p>
   <p>多言語 UI、コンテキストと使用量統計、コンパクトレイアウト、会話の分岐と編集、マルチアカウント切り替え、非 TUN プロキシ、SSH と WSL2 対応</p>
   <!-- plugin-badges:start -->
   <p>
-    <a href="https://github.com/WhiteBr1ck/agy-powertools/releases"><img src="https://img.shields.io/github/v/release/WhiteBr1ck/agy-powertools?label=Release&color=2563eb" height="20" alt="Release" /></a>
-    <a href="https://github.com/WhiteBr1ck/agy-powertools/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/WhiteBr1ck/agy-powertools/ci.yml?label=CI" height="20" alt="CI" /></a>
-    <a href="../LICENSE"><img src="https://img.shields.io/github/license/WhiteBr1ck/agy-powertools?label=License&color=16a34a" height="20" alt="MIT License" /></a>
+    <a href="https://github.com/WhiteBr1ck/agy-toolkit/releases"><img src="https://img.shields.io/github/v/release/WhiteBr1ck/agy-toolkit?label=Release&color=2563eb" height="20" alt="Release" /></a>
+    <a href="https://github.com/WhiteBr1ck/agy-toolkit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/WhiteBr1ck/agy-toolkit/ci.yml?label=CI" height="20" alt="CI" /></a>
+    <a href="../LICENSE"><img src="https://img.shields.io/github/license/WhiteBr1ck/agy-toolkit?label=License&color=16a34a" height="20" alt="MIT License" /></a>
     <img src="https://img.shields.io/badge/Antigravity-2.35.0-0f172a" height="20" alt="Antigravity 2.35.0" />
     <img src="https://img.shields.io/badge/Node.js-%3E%3D22.13-339933" height="20" alt="Node.js >= 22.13" />
     <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20WSL2-475569" height="20" alt="Platform" />
@@ -24,7 +24,7 @@
 </div>
 
 <p align="center">
-  <img src="./images/hero-workspace.png" alt="Agy Powertools ワークスペース" width="100%" />
+  <img src="./images/hero-workspace.png" alt="Agy Toolkit ワークスペース" width="100%" />
 </p>
 
 > ローカルデバッグインターフェース経由で Antigravity 2.0 に接続し、ローカルの SQLite および JSONL セッションファイルを読み取り専用モードで参照します。クライアントのインストールファイルへのパッチ適用や外部 Web ページの起動は行いません。
@@ -126,13 +126,13 @@
 
 Antigravity またはローカルのコーディングエージェントに次のプロンプトを送信します:
 
-> https://github.com/WhiteBr1ck/agy-powertools から Agy Powertools をインストールしてください。まず README_EN.md と docs/INSTALL_AGENT.md を読み、ローカルの Node.js または Antigravity 同梱ランタイムを使ってプロジェクト提供の統合インストーラーを実行してください。他のプラグイン、アカウント設定、チャット履歴はすべて維持し、実行中のクライアントを強制終了しないでください。完了後にインストール済みバージョンを確認し、再起動が必要なら案内してください。
+> https://github.com/WhiteBr1ck/agy-toolkit から Agy Toolkit をインストールしてください。まず README_EN.md と docs/INSTALL_AGENT.md を読み、ローカルの Node.js または Antigravity 同梱ランタイムを使ってプロジェクト提供の統合インストーラーを実行してください。他のプラグイン、アカウント設定、チャット履歴はすべて維持し、実行中のクライアントを強制終了しないでください。完了後にインストール済みバージョンを確認し、再起動が必要なら案内してください。
 
 詳細は [エージェント向けインストールガイド](./INSTALL_AGENT.md) を参照してください。
 
 ### 方法 2: コマンドライン
 
-[Releases](https://github.com/WhiteBr1ck/agy-powertools/releases) から最新の ZIP をダウンロードして展開（またはリポジトリをクローン）し、以下を実行します:
+[Releases](https://github.com/WhiteBr1ck/agy-toolkit/releases) から最新の ZIP をダウンロードして展開（またはリポジトリをクローン）し、以下を実行します:
 
 ```powershell
 # Windows (PowerShell)
@@ -215,8 +215,8 @@ sh ./install.sh
 | `ANTIGRAVITY_USER_DATA_DIR` | 分離プロファイル用のカスタム Antigravity ユーザーデータディレクトリ |
 | `ANTIGRAVITY_CLI_DATA_DIR` | カスタム `agy` CLI データディレクトリ（既定: `~/.gemini/antigravity-cli`） |
 | `ANTIGRAVITY_CDP_PORT_FILE` | `DevToolsActivePort` の明示パス（`AGY_BROWSER_ACTIVE_PORT_FILE` も参照） |
-| `~/.gemini/config/plugins/agy-powertools/` | インストール済みプラグイン本体およびランタイムスクリプト |
-| `~/.gemini/antigravity/plugin_data/agy-powertools/` | 保存済み設定、アカウントメタデータ、クォータサンプル、料金キャッシュ |
+| `~/.gemini/config/plugins/agy-toolkit/` | インストール済みプラグイン本体およびランタイムスクリプト |
+| `~/.gemini/antigravity/plugin_data/agy-toolkit/` | 保存済み設定、アカウントメタデータ、クォータサンプル、料金キャッシュ |
 
 </details>
 
@@ -247,7 +247,7 @@ sh ./install.sh
 - **macOS 直接起動が無応答になる不具合とコールドスタート時の自動再起動でログイン状態が外れる不具合を修正（closes #126、closes #128、PR #129 を統合、`@statertly-pixel` 氏に感謝）**:
   - `RECORDED_NODE` / `nodePath` から Electron Helper バイナリ（`Antigravity Helper`）を除外し、アップグレード時に生成済みの破損 `.app` ラッパーを自動修復するようにしました（#126 / PR #129）。
   - macOS コールドスタート時の自動再起動に起動安定猶予（`missingPortPolls >= 2`）を追加し、先にメインプロセスを正常終了して `.app/Contents/` プロセスツリー全体（`Contents/Frameworks/` の Helper と `language_server` を含む）の完全終了を待ってから単一インスタンスで起動するように変更し、`/usr/bin/open` から `-n` を除去するとともに `cleanGuiEnv` で残留環境変数を消去します。
-- **ディスク永続化型の増分 DB イベントキャッシュと大規模履歴でのダッシュボードおよびクォータ RPC 高速化（PR #122 を統合および強化、`@lnb-git` 氏に感謝）**: `.db/-wal` フィンガープリントで索引化した増分イベントを `plugin_data/agy-powertools/db-events-cache.json` に永続化し、`dashboard` や `quota.observe` で不要な SQLite 全件強制再スキャンを回避します。キャッシュファイル名の正規表現検証、復元イベントのスキーマ検証と正規化、および明示的 `force: true` 時の即時ディスク書き込みで堅牢化しました。
+- **ディスク永続化型の増分 DB イベントキャッシュと大規模履歴でのダッシュボードおよびクォータ RPC 高速化（PR #122 を統合および強化、`@lnb-git` 氏に感謝）**: `.db/-wal` フィンガープリントで索引化した増分イベントを `plugin_data/agy-toolkit/db-events-cache.json` に永続化し、`dashboard` や `quota.observe` で不要な SQLite 全件強制再スキャンを回避します。キャッシュファイル名の正規表現検証、復元イベントのスキーマ検証と正規化、および明示的 `force: true` 時の即時ディスク書き込みで堅牢化しました。
 - **ブラジルポルトガル語（`pt-BR`）ローカライズを追加し、対応言語を 11 言語へ拡大（PR #123 を統合および補完、`@weesrnp` 氏に感謝）**: `v2.17.1` の全 724 件の `uiEntries` で `pt-BR` の 100% パリティを達成し、[lib/translator.mjs](../lib/translator.mjs) にポルトガル語翻訳とスキップ判定を統合、`ptBR` 対応の [lib/calendar-vendor.js](../lib/calendar-vendor.js) を再ビルドし、[docs/README_PT_BR.md](README_PT_BR.md) の追加と全 11 件の README 上部言語バーへの `Português (BR)` 追加を完了しました。
 
 ### v2.17.0
@@ -266,7 +266,7 @@ sh ./install.sh
 
 ### v2.16.14
 - **Windows のアカウント切り替え時に `process-list-unavailable` が発生して認証情報の復元がスキップされるリグレッションを緊急修正（closes #120）**: [relaunch-worker.mjs](../scripts/relaunch-worker.mjs) の `listWindowsCredentialWriters()` を刷新し、タイムアウトしやすい無制限な `tasklist /FI USERNAME` 走査を廃止しました。まず高速な全件 `tasklist /FO CSV /NH` を実行して非対象の `PID 0`（`System Idle Process`）をスキップし、残留する認証書き込みプロセスが存在する場合のみ該当する `IMAGENAME + USERNAME` 単位で絞り込み検索を行い、日本語や英語など各ロケールの該当なし応答にも対応しました。
-- **WSL2 モードでのプロキシ再起動失敗および `not-applied` 状態不整合ループを修正（closes #113）**: WSL2 再起動時は常に `relaunch-worker.mjs` を Windows の `%TEMP%` へコピーして対応する `cwd` で実行するようにし、9P UNC パスの停滞による 6 秒 ACK タイムアウト超過を解消しました。さらに `--wsl-distro=<distro>` の引き継ぎとホワイトリスト検証を追加し、[relaunch-worker.mjs](../scripts/relaunch-worker.mjs) で WSL2 ジョブ向けに `WSLENV` `/u` の単方向エントリ経由でプロキシ環境変数、`AGY_POWERTOOLS_PROXY_SPEC`、`GODEBUG` を伝播し、プロキシ無効化時に自動クリーンアップします。
+- **WSL2 モードでのプロキシ再起動失敗および `not-applied` 状態不整合ループを修正（closes #113）**: WSL2 再起動時は常に `relaunch-worker.mjs` を Windows の `%TEMP%` へコピーして対応する `cwd` で実行するようにし、9P UNC パスの停滞による 6 秒 ACK タイムアウト超過を解消しました。さらに `--wsl-distro=<distro>` の引き継ぎとホワイトリスト検証を追加し、[relaunch-worker.mjs](../scripts/relaunch-worker.mjs) で WSL2 ジョブ向けに `WSLENV` `/u` の単方向エントリ経由でプロキシ環境変数、`AGY_TOOLKIT_PROXY_SPEC`、`GODEBUG` を伝播し、プロキシ無効化時に自動クリーンアップします。
 - **SSH リモートホストで `node:sqlite` 対応の Node 22.5+ ランタイムを優先検出（PR #117 を統合、`@dubhe` 氏に感謝）**: [ssh-remote.mjs](../lib/ssh-remote.mjs) を更新し、`nvm`、`fnm`、`mise`、`asdf`、`volta` および `~/.antigravity-hub-server/bin/agy-node` から `node:sqlite` 対応の最上位 Node ランタイムを探索するようにし、バージョン番号セグメントのアンカー一致フィルタリングと `set -e` 互換性を強化しました。
 
 ### v2.16.13
@@ -349,7 +349,7 @@ sh ./install.sh
 - **macOS コールドスタート自動再起動のクールダウンと競合を修正 (#64)**: デバッグポートまたはプロキシ準備完了時にクールダウンを解除し、並行起動パスが最大1回のみ再起動を予約するよう調整しました。
 - **インライン編集ショートカットと下書き復元を修正 (#70)**: ホストの `sendWithModEnter` 設定に従い、他ウィンドウが会話を開始した場合の下書きと添付ファイル復元に対応しました。
 - **会話切り替え時のフォールバックアウトラインちらつきを防止 (#74)**: `.pt-outline` 描画前に 220 ms の猶予を設けました。
-- **カスタム翻訳上書き、2.35 スラッシュコマンド翻訳、OS ロケール既定言語を追加 (#68, #69)**: `plugin_data/agy-powertools/custom-i18n.json` からの追加上書き、OS ロケールからの初期言語設定、`settings.reset` 経由の設定リセットを追加しました。
+- **カスタム翻訳上書き、2.35 スラッシュコマンド翻訳、OS ロケール既定言語を追加 (#68, #69)**: `plugin_data/agy-toolkit/custom-i18n.json` からの追加上書き、OS ロケールからの初期言語設定、`settings.reset` 経由の設定リセットを追加しました。
 - **コミュニティ PR**: SSH リモート早期起動リカバリ (PR #67)、Antigravity CLI テレメトリ統合と Argon クォータプール分離 (PR #71)、管理ページヘッダーとフィルターバーのスティッキー表示 (PR #72)。
 
 </details>
@@ -361,5 +361,5 @@ sh ./install.sh
 ## ライセンスとリンク
 
 - **ライセンス**: [MIT License](../LICENSE)（カスタム日付範囲カレンダーは `react-day-picker` と `date-fns` を使用した HextaUI ベース。詳細は [lib/vendor/NOTICE.txt](../lib/vendor/NOTICE.txt) を参照）
-- **不具合報告**: [GitHub Issues](https://github.com/WhiteBr1ck/agy-powertools/issues)（OS、Antigravity バージョン、プラグインバージョンを添えてください）
+- **不具合報告**: [GitHub Issues](https://github.com/WhiteBr1ck/agy-toolkit/issues)（OS、Antigravity バージョン、プラグインバージョンを添えてください）
 - **コミュニティ**: [LINUX DO](https://linux.do/)

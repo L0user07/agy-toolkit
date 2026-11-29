@@ -1,13 +1,13 @@
 <div align="center">
-  <img src="../assets/logo.svg" width="72" height="72" alt="Agy Powertools Logo" />
-  <h1>Agy Powertools</h1>
+  <img src="../assets/logo.svg" width="72" height="72" alt="Agy Toolkit Logo" />
+  <h1>Agy Toolkit</h1>
   <p><strong>Antigravity 2.0 原生增強外掛</strong></p>
   <p>繁體中文介面、上下文與用量統計、緊湊排版、會話分支與編輯、多帳號切換、免 TUN 代理、SSH 與 WSL2 支援</p>
   <!-- plugin-badges:start -->
   <p>
-    <a href="https://github.com/WhiteBr1ck/agy-powertools/releases"><img src="https://img.shields.io/github/v/release/WhiteBr1ck/agy-powertools?label=Release&color=2563eb" height="20" alt="Release" /></a>
-    <a href="https://github.com/WhiteBr1ck/agy-powertools/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/WhiteBr1ck/agy-powertools/ci.yml?label=CI" height="20" alt="CI" /></a>
-    <a href="../LICENSE"><img src="https://img.shields.io/github/license/WhiteBr1ck/agy-powertools?label=License&color=16a34a" height="20" alt="MIT License" /></a>
+    <a href="https://github.com/WhiteBr1ck/agy-toolkit/releases"><img src="https://img.shields.io/github/v/release/WhiteBr1ck/agy-toolkit?label=Release&color=2563eb" height="20" alt="Release" /></a>
+    <a href="https://github.com/WhiteBr1ck/agy-toolkit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/WhiteBr1ck/agy-toolkit/ci.yml?label=CI" height="20" alt="CI" /></a>
+    <a href="../LICENSE"><img src="https://img.shields.io/github/license/WhiteBr1ck/agy-toolkit?label=License&color=16a34a" height="20" alt="MIT License" /></a>
     <img src="https://img.shields.io/badge/Antigravity-2.35.0-0f172a" height="20" alt="Antigravity 2.35.0" />
     <img src="https://img.shields.io/badge/Node.js-%3E%3D22.13-339933" height="20" alt="Node.js >= 22.13" />
     <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20WSL2-475569" height="20" alt="Platform" />
@@ -24,7 +24,7 @@
 </div>
 
 <p align="center">
-  <img src="./images/hero-workspace.png" alt="Agy Powertools 使用介面" width="100%" />
+  <img src="./images/hero-workspace.png" alt="Agy Toolkit 使用介面" width="100%" />
 </p>
 
 > 透過本機除錯介面掛載於 Antigravity 2.0 內部，以唯讀方式解析本機 SQLite 與 JSONL 會話檔案，不修改用戶端安裝檔案，也不開啟外部網頁。
@@ -126,13 +126,13 @@
 
 將下面這段指令直接傳送給 Antigravity 或其他可執行本機指令的 Agent：
 
-> 請幫我安裝 Agy Powertools：https://github.com/WhiteBr1ck/agy-powertools 。先閱讀 README 與 docs/INSTALL_AGENT.md，使用專案提供的統一安裝程式，優先使用本機 Node.js 或 Antigravity 內建執行環境。保留其他外掛、帳號設定與聊天記錄，不要強制關閉目前用戶端。安裝後確認版本並回報結果；若需要重啟請於最後提醒我。
+> 請幫我安裝 Agy Toolkit：https://github.com/WhiteBr1ck/agy-toolkit 。先閱讀 README 與 docs/INSTALL_AGENT.md，使用專案提供的統一安裝程式，優先使用本機 Node.js 或 Antigravity 內建執行環境。保留其他外掛、帳號設定與聊天記錄，不要強制關閉目前用戶端。安裝後確認版本並回報結果；若需要重啟請於最後提醒我。
 
 詳細步驟請見 [Agent 安裝指南](./INSTALL_AGENT.md)。
 
 ### 方式二：命令列安裝
 
-從 [Releases](https://github.com/WhiteBr1ck/agy-powertools/releases) 下載最新 ZIP 並解壓縮（或 clone 本儲存庫），於專案目錄執行：
+從 [Releases](https://github.com/WhiteBr1ck/agy-toolkit/releases) 下載最新 ZIP 並解壓縮（或 clone 本儲存庫），於專案目錄執行：
 
 ```powershell
 # Windows (PowerShell)
@@ -215,8 +215,8 @@ sh ./install.sh
 | `ANTIGRAVITY_USER_DATA_DIR` | 使用獨立用戶端設定目錄時指定自訂使用者資料目錄 |
 | `ANTIGRAVITY_CLI_DATA_DIR` | 自訂 `agy` CLI 資料目錄路徑（預設自動合併 `~/.gemini/antigravity-cli`） |
 | `ANTIGRAVITY_CDP_PORT_FILE` | 明確指定 `DevToolsActivePort` 絕對路徑（相容 `AGY_BROWSER_ACTIVE_PORT_FILE`） |
-| `~/.gemini/config/plugins/agy-powertools/` | 外掛程式與執行腳本安裝目錄 |
-| `~/.gemini/antigravity/plugin_data/agy-powertools/` | 個人設定、帳號記錄、配額採樣與參考單價快取目錄 |
+| `~/.gemini/config/plugins/agy-toolkit/` | 外掛程式與執行腳本安裝目錄 |
+| `~/.gemini/antigravity/plugin_data/agy-toolkit/` | 個人設定、帳號記錄、配額採樣與參考單價快取目錄 |
 
 </details>
 
@@ -247,7 +247,7 @@ sh ./install.sh
 - **修正 macOS 一次直啟無回應與冷啟動自動重啟踢掉登入態的問題（closes #126，closes #128，整合 PR #129，感謝 `@statertly-pixel`）**：
   - 過濾指向 Electron Helper（`Antigravity Helper`）的 `RECORDED_NODE` / `nodePath`，並在升級時自動修復先前產生的損壞 `.app` 啟動器（#126 / PR #129）；
   - macOS 冷啟動自動重啟新增啟動寬限期（`missingPortPolls >= 2`），改為先優雅結束主程序並等待整個 `.app/Contents/` 程序樹（含 `Contents/Frameworks/` Helper 與 `language_server`）完全結束後再單實例拉起（自 `/usr/bin/open` 移除 `-n` 並清理 `cleanGuiEnv` 殘留環境變數）。
-- **磁碟持久化增量 DB 事件快取與大型歷史紀錄看板效能大幅最佳化（整合並加固 PR #122，感謝 `@lnb-git`）**：在 `plugin_data/agy-powertools/db-events-cache.json` 持久化以 `.db/-wal` 指紋索引的增量事件快取，避免 `dashboard` 與 `quota.observe` 每次非必要地強制全量重掃 SQLite；加固快取檔名正規表示式校驗、反序列化事件欄位結構校驗與標準化，以及顯式 `force: true` 立即落盤。
+- **磁碟持久化增量 DB 事件快取與大型歷史紀錄看板效能大幅最佳化（整合並加固 PR #122，感謝 `@lnb-git`）**：在 `plugin_data/agy-toolkit/db-events-cache.json` 持久化以 `.db/-wal` 指紋索引的增量事件快取，避免 `dashboard` 與 `quota.observe` 每次非必要地強制全量重掃 SQLite；加固快取檔名正規表示式校驗、反序列化事件欄位結構校驗與標準化，以及顯式 `force: true` 立即落盤。
 - **新增巴西葡萄牙語（`pt-BR`）在地化支援，擴展至 11 種介面語言（整合並補齊 PR #123，感謝 `@weesrnp`）**：將 `pt-BR` 補齊至 `v2.17.1` 全部 724 條 `uiEntries` 100% 鍵位對齊、在 [lib/translator.mjs](../lib/translator.mjs) 接入葡語翻譯與跳翻偵測、重建含 `ptBR` 的日曆元件 [lib/calendar-vendor.js](../lib/calendar-vendor.js)、新增 [docs/README_PT_BR.md](README_PT_BR.md) 並於全部 11 份 README 頂部語言切換列加入 `Português (BR)`。
 
 ### v2.17.0
@@ -266,7 +266,7 @@ sh ./install.sh
 
 ### v2.16.14
 - **緊急修正 Windows 切號報 `process-list-unavailable` 略過憑證恢復的回歸問題（closes #120）**：重構 [relaunch-worker.mjs](../scripts/relaunch-worker.mjs) 的 `listWindowsCredentialWriters()`，不再呼叫容易在桌面多程序環境下逾時的無映像 `tasklist /FI USERNAME` 掃描；改為先執行快速全量 `tasklist /FO CSV /NH` 並放行非目標 `PID 0`（`System Idle Process`），僅在存在殘留憑證寫入程序時按具體 `IMAGENAME + USERNAME` 窄查詢並相容中文/英文無符合提示。
-- **修正 WSL2 模式下代理重啟失敗與 `not-applied` 狀態失配循環（closes #113）**：WSL2 重啟一律將 `relaunch-worker.mjs` 複製至 Windows `%TEMP%` 並切換對應工作目錄（避免 9P UNC 路徑卡頓超過 6 秒 ACK 逾時）；補齊重啟參數 `--wsl-distro=<distro>` 透傳與白名單校驗；在 [relaunch-worker.mjs](../scripts/relaunch-worker.mjs) 針對 WSL2 任務透過 `WSLENV` `/u` 單向透傳代理環境變數、`AGY_POWERTOOLS_PROXY_SPEC` 與 `GODEBUG`，關閉代理時自動清理。
+- **修正 WSL2 模式下代理重啟失敗與 `not-applied` 狀態失配循環（closes #113）**：WSL2 重啟一律將 `relaunch-worker.mjs` 複製至 Windows `%TEMP%` 並切換對應工作目錄（避免 9P UNC 路徑卡頓超過 6 秒 ACK 逾時）；補齊重啟參數 `--wsl-distro=<distro>` 透傳與白名單校驗；在 [relaunch-worker.mjs](../scripts/relaunch-worker.mjs) 針對 WSL2 任務透過 `WSLENV` `/u` 單向透傳代理環境變數、`AGY_TOOLKIT_PROXY_SPEC` 與 `GODEBUG`，關閉代理時自動清理。
 - **SSH 遠端優先探測支援 `node:sqlite` 的 Node 22.5+ 執行環境（整合 PR #117，感謝 `@dubhe`）**：在 [ssh-remote.mjs](../lib/ssh-remote.mjs) 中按版本管理器（`nvm`、`fnm`、`mise`、`asdf`、`volta`）與 `~/.antigravity-hub-server/bin/agy-node` 探測支援 `node:sqlite` 的最高版本 Node，並加固版本號區段錨定比對與 `set -e` 相容性。
 
 ### v2.16.13
@@ -358,5 +358,5 @@ sh ./install.sh
 ## 授權與連結
 
 - **開源授權**：[MIT License](../LICENSE)（日期範圍日曆互動改編自 HextaUI，基於 `react-day-picker` 與 `date-fns`，授權聲明見 [lib/vendor/NOTICE.txt](../lib/vendor/NOTICE.txt)）
-- **問題回報**：[GitHub Issues](https://github.com/WhiteBr1ck/agy-powertools/issues)（提交時請附上作業系統、Antigravity 版本與外掛版本）
+- **問題回報**：[GitHub Issues](https://github.com/WhiteBr1ck/agy-toolkit/issues)（提交時請附上作業系統、Antigravity 版本與外掛版本）
 - **社群連結**：[LINUX DO](https://linux.do/)

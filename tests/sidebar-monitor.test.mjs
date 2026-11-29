@@ -91,8 +91,8 @@ function createMiniDom() {
             if (s === 'a[href="/customizations"]') return this.tagName === 'A' && href === '/customizations';
             return this.tagName === 'A' && (s === 'a[href]' ? Boolean(href) : href.startsWith('/c/'));
           }
-          if (s === '[data-agy-powertools-root]') return Boolean(this.dataset.agyPowertoolsRoot || this.hasAttribute('data-agy-powertools-root'));
-          if (s === '[data-agy-powertools-root="sidebar-beam"]') return this.dataset.agyPowertoolsRoot === 'sidebar-beam' || this.getAttribute('data-agy-powertools-root') === 'sidebar-beam';
+          if (s === '[data-agy-toolkit-root]') return Boolean(this.dataset.agyToolkitRoot || this.hasAttribute('data-agy-toolkit-root'));
+          if (s === '[data-agy-toolkit-root="sidebar-beam"]') return this.dataset.agyToolkitRoot === 'sidebar-beam' || this.getAttribute('data-agy-toolkit-root') === 'sidebar-beam';
           if (s === '[data-agy-sb-native-spinner]' || s === '[data-agy-sb-native-spinner="true"]') return this.dataset.agySbNativeSpinner === 'true' || this.getAttribute('data-agy-sb-native-spinner') === 'true';
           if (s === 'circle' || s === 'rect' || s === 'ellipse') return this.tagName === s.toUpperCase();
           return false;
@@ -430,9 +430,9 @@ test('sidebar monitor decorates running rows with flowing beam, hides only 4-dot
   assert.equal(documentElement.style.getPropertyValue('--agy-sb-beam-speed'), '1');
   assert.equal(rowRun.row.dataset.agySbRunning, 'true');
   assert.equal(rowRun.row.dataset.agySbState, 'running');
-  assert.equal(rowRun.row.querySelectorAll('[data-agy-powertools-root="sidebar-beam"]').length, 1);
+  assert.equal(rowRun.row.querySelectorAll('[data-agy-toolkit-root="sidebar-beam"]').length, 1);
   assert.equal(rowRun.row.querySelectorAll('[data-agy-sb-native-spinner="true"]').length, 1);
-  const beamLayer = rowRun.row.querySelector('[data-agy-powertools-root="sidebar-beam"]');
+  const beamLayer = rowRun.row.querySelector('[data-agy-toolkit-root="sidebar-beam"]');
   assert.deepEqual(beamLayer.children.map(el => el.className), ['agy-sb-beam-glow', 'agy-sb-beam-border']);
   assert.equal(beamLayer.children[0].children[0].className, 'agy-sb-fade');
   assert.equal(beamLayer.children[0].children[0].children[0].className, 'agy-sb-slide');
@@ -451,7 +451,7 @@ test('sidebar monitor decorates running rows with flowing beam, hides only 4-dot
   assert.equal(rowWait.row.querySelectorAll('[data-agy-sb-native-spinner="true"]').length, 1);
 
   assert.equal(rowIdle.row.dataset.agySbRunning, undefined);
-  assert.equal(rowIdle.row.querySelectorAll('[data-agy-powertools-root="sidebar-beam"]').length, 0);
+  assert.equal(rowIdle.row.querySelectorAll('[data-agy-toolkit-root="sidebar-beam"]').length, 0);
 
   // Render RunningGroup and check badges, no pause button, collapse, click navigation, and zero middle dots
   const tree = monitor.RunningGroup();
@@ -481,7 +481,7 @@ test('sidebar monitor decorates running rows with flowing beam, hides only 4-dot
   monitor.sync(true);
   assert.equal(monitor.RunningGroup(), null);
   assert.equal(rowRun.row.dataset.agySbRunning, undefined);
-  assert.equal(rowRun.row.querySelectorAll('[data-agy-powertools-root="sidebar-beam"]').length, 0);
+  assert.equal(rowRun.row.querySelectorAll('[data-agy-toolkit-root="sidebar-beam"]').length, 0);
 
   preview = true;
   monitor.sync(true);
@@ -504,7 +504,7 @@ test('sidebar monitor decorates running rows with flowing beam, hides only 4-dot
 test('nativeSource bundles native-sidebar-monitor.js before native-ui.js and native-ui mounts RunningGroup after management nav', () => {
   const bundle = nativeSource('https://127.0.0.1:1234', []);
   const monitorIdx = bundle.indexOf('globalThis.__agySidebarMonitor = createSidebarMonitor');
-  const uiIdx = bundle.indexOf('globalThis.__agyPowertools = {');
+  const uiIdx = bundle.indexOf('globalThis.__agyToolkit = {');
   assert.ok(monitorIdx > 0, 'native-sidebar-monitor.js should be bundled in nativeSource');
   assert.ok(uiIdx > monitorIdx, 'native-sidebar-monitor.js should load before native-ui.js');
 
@@ -523,7 +523,7 @@ test('nativeSource bundles native-sidebar-monitor.js before native-ui.js and nat
     React: { createElement: (type, props, ...children) => ({ type, props: props || {}, children }), useSyncExternalStore: (_, g) => g(), useState: v => [typeof v === 'function' ? v() : v, () => {}] },
     ReactDOM: {
       createRoot(mount) {
-        mountedKinds.push(mount.dataset.agyPowertoolsRoot);
+        mountedKinds.push(mount.dataset.agyToolkitRoot);
         return { render() {}, unmount() {} };
       }
     },
@@ -539,7 +539,7 @@ test('nativeSource bundles native-sidebar-monitor.js before native-ui.js and nat
   assert.ok(mountedKinds.includes('management'));
   assert.ok(mountedKinds.includes('sidebar-running-group'));
   assert.equal(documentElement.getAttribute('data-agy-sb-style'), 'pulse-outside');
-  context.__agyPowertools.dispose();
+  context.__agyToolkit.dispose();
   assert.equal(documentElement.getAttribute('data-agy-sb-style'), null);
 });
 
@@ -598,7 +598,7 @@ test('Settings panel renders sidebar running beam palette, hide-spinner toggle, 
       t: s => s,
       version: '2.16.3',
       defaults: opts,
-      project: { name: 'Agy Powertools', githubUrl: 'https://github.com/whitzard0421/agy-powertools', subscriptionUrl: '' },
+      project: { name: 'Agy Toolkit', githubUrl: 'https://github.com/whitzard0421/agy-toolkit', subscriptionUrl: '' },
       options: () => opts,
       settingsError: () => '',
       state: () => ({ contextWindow: { maxTokens: 200000 } }),

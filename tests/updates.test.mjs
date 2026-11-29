@@ -49,7 +49,7 @@ test('createUpdateCheckStore throttles checks by TTL, triggers immediately on An
           status: compareVersions(remoteVersion, currentVersion) > 0 ? 'available' : 'current',
           currentVersion,
           version: remoteVersion,
-          releaseUrl: `https://github.com/WhiteBr1ck/agy-powertools/releases/tag/v${remoteVersion}`,
+          releaseUrl: `https://github.com/WhiteBr1ck/agy-toolkit/releases/tag/v${remoteVersion}`,
           notes: '## 中文说明\n- 新增自动检查更新',
           canInstall: true
         };
@@ -94,7 +94,7 @@ test('createUpdateCheckStore throttles checks by TTL, triggers immediately on An
 test('checkForUpdates falls back to GitHub web redirect and .sha256 verification on 403/429 without auth', async () => {
   const options = { currentVersion: '2.16.3', project: { githubUrl: 'https://github.com/owner/repo' } };
   const digest = 'b'.repeat(64);
-  const pkg = 'agy-powertools-v2.17.1.bundle.gz';
+  const pkg = 'agy-toolkit-v2.17.1.bundle.gz';
   const calls = [];
   const timeouts = [];
   const res = await checkForUpdates({
@@ -155,7 +155,7 @@ test('checkForUpdates falls back to GitHub web redirect and .sha256 verification
 test('web fallback enforces origin, tag, checksum, and transient-error guards', async () => {
   const options = { currentVersion: '2.16.3', project: { githubUrl: 'https://github.com/owner/repo' } };
   const digest = 'c'.repeat(64);
-  const pkg = 'agy-powertools-v2.17.1.bundle.gz';
+  const pkg = 'agy-toolkit-v2.17.1.bundle.gz';
 
   for (const badLoc of ['https://evil.example/owner/repo/releases/tag/v2.17.1', 'https://github.com/other/repo/releases/tag/v2.17.1', 'https://github.com/owner/repo/releases/tag/v2.17.1?q=1']) {
     const res = await checkForUpdates({

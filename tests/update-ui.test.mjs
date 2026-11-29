@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 
-function surface(release,project={name:'Agy Powertools'}){
+function surface(release,project={name:'Agy Toolkit'}){
   const states=[],effects=[],calls=[];let index=0,status={status:'idle'};
   const React={createElement:(type,props,...children)=>({type,props:props||{},children}),Fragment:'fragment',useState:initial=>{const n=index++;if(!(n in states))states[n]=initial;return[states[n],value=>{states[n]=value;}];},useEffect:effect=>effects.push(effect)};
   const context=vm.createContext({React,document:{createElement:()=>({dataset:{},remove(){}}),head:{append(){}}},URL,setInterval:()=>1,clearInterval(){},UP:'row',TP:'card',VP:'section',Uy:'button',k0:'disclosure',dq:'icon'});
@@ -17,7 +17,7 @@ function surface(release,project={name:'Agy Powertools'}){
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 
 test('About renders a unified single row with linked project name, version badge, subscription, and check button',()=>{
-  const project={name:'Agy Powertools',githubUrl:'https://github.com/WhiteBr1ck/agy-powertools',subscriptionUrl:'https://example.com/subscribe'};
+  const project={name:'Agy Toolkit',githubUrl:'https://github.com/WhiteBr1ck/agy-toolkit',subscriptionUrl:'https://example.com/subscribe'};
   const ui=surface(null,project),tree=ui.render(),card=tree.children[0],rows=card.children;
   assert.equal(rows.filter(row=>row?.type==='row').length,1);
   const anchor=ui.find(tree,'agy-project-link');
@@ -30,9 +30,9 @@ test('About renders a unified single row with linked project name, version badge
 
 test('About shows plain project text and hides subscription when links are missing or unsafe',()=>{
   for(const url of [undefined,'','javascript:alert(1)','data:text/html,test','https://user:secret@example.com/']){
-    const ui=surface(null,{name:'Agy Powertools',githubUrl:url,subscriptionUrl:url}),tree=ui.render();
+    const ui=surface(null,{name:'Agy Toolkit',githubUrl:url,subscriptionUrl:url}),tree=ui.render();
     assert.equal(ui.find(tree,'agy-project-link'),null);
-    const name=ui.find(tree,'agy-project-name');assert.equal(name.type,'span');assert.equal(name.children[0],'Agy Powertools');assert.equal(name.props.href,undefined);
+    const name=ui.find(tree,'agy-project-name');assert.equal(name.type,'span');assert.equal(name.children[0],'Agy Toolkit');assert.equal(name.props.href,undefined);
     assert.equal(ui.find(tree,'agy-subscription-link'),null);
   }
 });
@@ -68,10 +68,10 @@ test('releases without an installable package morph into a download link without
 test('About renders GitHub release notes Markdown safely without raw syntax or unsafe links',async()=>{
   const md=[
     '## 中文说明',
-    '- **新增功能**：支持 `v2.13.7` [查看详情](https://github.com/WhiteBr1ck/agy-powertools)',
+    '- **新增功能**：支持 `v2.13.7` [查看详情](https://github.com/WhiteBr1ck/agy-toolkit)',
     '  - 嵌套子项与 [恶意链接](javascript:alert(1))'
   ].join('\n');
-  const ui=surface({status:'available',version:'2.13.8',canInstall:true,notes:md,releaseUrl:'https://github.com/WhiteBr1ck/agy-powertools/releases/tag/v2.13.8'});
+  const ui=surface({status:'available',version:'2.13.8',canInstall:true,notes:md,releaseUrl:'https://github.com/WhiteBr1ck/agy-toolkit/releases/tag/v2.13.8'});
   ui.find(ui.render(),'agy-check-update').props.onClick();await tick();
   const tree=ui.render();
   const body=ui.find(tree,'agy-release-notes-body');
@@ -88,7 +88,7 @@ test('About renders GitHub release notes Markdown safely without raw syntax or u
   assert.ok(tags.includes('ul'));
   assert.deepEqual(strongs,['新增功能']);
   assert.deepEqual(codes,['v2.13.7']);
-  assert.deepEqual(links,['https://github.com/WhiteBr1ck/agy-powertools']);
+  assert.deepEqual(links,['https://github.com/WhiteBr1ck/agy-toolkit']);
 });
 
 test('About resets stale completed update state when running version is already >= completed version (Issue #47)', async () => {
@@ -120,7 +120,7 @@ test('About auto-recovers from VERSION_CHANGED (both latest payload & check fall
     vm.runInContext(readFileSync(new URL('../lib/native-panels.js', import.meta.url), 'utf8'), context);
     const panels = context.__agyPanels({
       version: '2.12.0',
-      project: { name: 'Agy Powertools' },
+      project: { name: 'Agy Toolkit' },
       t: value => value,
       options: () => ({ language: lang }),
       syncUpdateNotice: next => syncedNotices.push(next),

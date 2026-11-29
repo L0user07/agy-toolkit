@@ -1,13 +1,13 @@
 <div align="center">
-  <img src="../assets/logo.svg" width="72" height="72" alt="Agy Powertools Logo" />
-  <h1>Agy Powertools</h1>
+  <img src="../assets/logo.svg" width="72" height="72" alt="Agy Toolkit Logo" />
+  <h1>Agy Toolkit</h1>
   <p><strong>Plugin d'amélioration natif pour Antigravity 2.0</strong></p>
   <p>Interface multilingue, statistiques de contexte et d'utilisation, mise en page compacte, branchement et édition de conversations, multi-compte, proxy sans TUN, prise en charge SSH et WSL2</p>
   <!-- plugin-badges:start -->
   <p>
-    <a href="https://github.com/WhiteBr1ck/agy-powertools/releases"><img src="https://img.shields.io/github/v/release/WhiteBr1ck/agy-powertools?label=Release&color=2563eb" height="20" alt="Release" /></a>
-    <a href="https://github.com/WhiteBr1ck/agy-powertools/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/WhiteBr1ck/agy-powertools/ci.yml?label=CI" height="20" alt="CI" /></a>
-    <a href="../LICENSE"><img src="https://img.shields.io/github/license/WhiteBr1ck/agy-powertools?label=License&color=16a34a" height="20" alt="MIT License" /></a>
+    <a href="https://github.com/WhiteBr1ck/agy-toolkit/releases"><img src="https://img.shields.io/github/v/release/WhiteBr1ck/agy-toolkit?label=Release&color=2563eb" height="20" alt="Release" /></a>
+    <a href="https://github.com/WhiteBr1ck/agy-toolkit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/WhiteBr1ck/agy-toolkit/ci.yml?label=CI" height="20" alt="CI" /></a>
+    <a href="../LICENSE"><img src="https://img.shields.io/github/license/WhiteBr1ck/agy-toolkit?label=License&color=16a34a" height="20" alt="MIT License" /></a>
     <img src="https://img.shields.io/badge/Antigravity-2.35.0-0f172a" height="20" alt="Antigravity 2.35.0" />
     <img src="https://img.shields.io/badge/Node.js-%3E%3D22.13-339933" height="20" alt="Node.js >= 22.13" />
     <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20WSL2-475569" height="20" alt="Platform" />
@@ -24,7 +24,7 @@
 </div>
 
 <p align="center">
-  <img src="./images/hero-workspace.png" alt="Espace de travail Agy Powertools" width="100%" />
+  <img src="./images/hero-workspace.png" alt="Espace de travail Agy Toolkit" width="100%" />
 </p>
 
 > Se raccorde à Antigravity 2.0 via l'interface locale de débogage et lit les fichiers de session SQLite et JSONL locaux en lecture seule. Ne modifie pas les fichiers d'installation du client et n'ouvre aucune page web externe.
@@ -126,13 +126,13 @@
 
 Envoyez cette instruction à Antigravity ou à un autre agent de code local :
 
-> Peux-tu installer Agy Powertools depuis https://github.com/WhiteBr1ck/agy-powertools ? Lis d'abord README_EN.md et docs/INSTALL_AGENT.md, puis exécute l'installeur unifié fourni par le projet avec Node.js local ou le runtime intégré d'Antigravity. Conserve tous les autres plugins, paramètres de compte et historiques de conversation intacts, et ne ferme pas de force le client en cours d'exécution. Vérifie la version installée ensuite et rappelle-moi si un redémarrage du client est nécessaire.
+> Peux-tu installer Agy Toolkit depuis https://github.com/WhiteBr1ck/agy-toolkit ? Lis d'abord README_EN.md et docs/INSTALL_AGENT.md, puis exécute l'installeur unifié fourni par le projet avec Node.js local ou le runtime intégré d'Antigravity. Conserve tous les autres plugins, paramètres de compte et historiques de conversation intacts, et ne ferme pas de force le client en cours d'exécution. Vérifie la version installée ensuite et rappelle-moi si un redémarrage du client est nécessaire.
 
 Voir le [Guide d'installation par agent](./INSTALL_AGENT.md) pour les détails.
 
 ### Option 2 : Ligne de commande
 
-Téléchargez et décompressez la dernière archive ZIP depuis [Releases](https://github.com/WhiteBr1ck/agy-powertools/releases) (ou clonez ce dépôt), puis exécutez :
+Téléchargez et décompressez la dernière archive ZIP depuis [Releases](https://github.com/WhiteBr1ck/agy-toolkit/releases) (ou clonez ce dépôt), puis exécutez :
 
 ```powershell
 # Windows (PowerShell)
@@ -215,8 +215,8 @@ Chaque réglage s'applique en temps réel dans **Powertools -> Paramètres** et 
 | `ANTIGRAVITY_USER_DATA_DIR` | Répertoire de données utilisateur Antigravity personnalisé pour les profils isolés |
 | `ANTIGRAVITY_CLI_DATA_DIR` | Répertoire de données `agy` CLI personnalisé (`~/.gemini/antigravity-cli` par défaut) |
 | `ANTIGRAVITY_CDP_PORT_FILE` | Chemin explicite vers `DevToolsActivePort` (prend aussi en charge `AGY_BROWSER_ACTIVE_PORT_FILE`) |
-| `~/.gemini/config/plugins/agy-powertools/` | Fichiers du plugin installés et scripts d'exécution |
-| `~/.gemini/antigravity/plugin_data/agy-powertools/` | Paramètres enregistrés, métadonnées de comptes, échantillons de quota et cache tarifaire |
+| `~/.gemini/config/plugins/agy-toolkit/` | Fichiers du plugin installés et scripts d'exécution |
+| `~/.gemini/antigravity/plugin_data/agy-toolkit/` | Paramètres enregistrés, métadonnées de comptes, échantillons de quota et cache tarifaire |
 
 </details>
 
@@ -247,7 +247,7 @@ Chaque réglage s'applique en temps réel dans **Powertools -> Paramètres** et 
 - **Correction du lanceur direct macOS sans effet et de la déconnexion provoquée par le redémarrage automatique au démarrage à froid (closes #126, closes #128, intégrant la PR #129, merci `@statertly-pixel`)** :
   - Filtre les binaires Electron Helper (`Antigravity Helper`) hors de `RECORDED_NODE` / `nodePath` et répare automatiquement lors de la mise à niveau les bundles `.app` défectueux déjà générés (#126 / PR #129) ;
   - Ajoute un délai de grâce de stabilisation au démarrage à froid (`missingPortPolls >= 2`) avant le redémarrage automatique macOS, ferme d'abord proprement le processus principal puis attend la fin complète de toute l'arborescence `.app/Contents/` (dont les Helpers `Contents/Frameworks/` et `language_server`) avant de relancer en instance unique, retire `-n` de `/usr/bin/open` et nettoie les variables résiduelles dans `cleanGuiEnv`.
-- **Cache incrémental persistant sur disque des événements BD et accélération des RPC de tableau de bord et de quota (intégrant et durcissant la PR #122, merci `@lnb-git`)** : persiste les entrées incrémentales indexées par empreinte `.db/-wal` dans `plugin_data/agy-powertools/db-events-cache.json`, évitant les réanalyses complètes inutiles de SQLite lors des appels `dashboard` et `quota.observe` ; durci avec validation par expression régulière du nom de fichier de cache, validation et normalisation du schéma des événements désérialisés ainsi qu'écriture disque immédiate lors d'un `force: true` explicite.
+- **Cache incrémental persistant sur disque des événements BD et accélération des RPC de tableau de bord et de quota (intégrant et durcissant la PR #122, merci `@lnb-git`)** : persiste les entrées incrémentales indexées par empreinte `.db/-wal` dans `plugin_data/agy-toolkit/db-events-cache.json`, évitant les réanalyses complètes inutiles de SQLite lors des appels `dashboard` et `quota.observe` ; durci avec validation par expression régulière du nom de fichier de cache, validation et normalisation du schéma des événements désérialisés ainsi qu'écriture disque immédiate lors d'un `force: true` explicite.
 - **Ajout de la localisation en portugais brésilien (`pt-BR`), portant la prise en charge à 11 langues (intégrant et complétant la PR #123, merci `@weesrnp`)** : aligne `pt-BR` à 100 % sur les 724 entrées `uiEntries` de `v2.17.1`, branche la traduction et la détection de saut en portugais dans [lib/translator.mjs](../lib/translator.mjs), reconstruit [lib/calendar-vendor.js](../lib/calendar-vendor.js) avec `ptBR`, ajoute [docs/README_PT_BR.md](README_PT_BR.md) et insère `Português (BR)` dans les barres de langue des 11 fichiers README.
 
 ### v2.17.0
@@ -266,7 +266,7 @@ Chaque réglage s'applique en temps réel dans **Powertools -> Paramètres** et 
 
 ### v2.16.14
 - **Correction de la régression lors du changement de compte sous Windows signalant `process-list-unavailable` et ignorant la restauration des identifiants (closes #120)** : réécriture de `listWindowsCredentialWriters()` dans [relaunch-worker.mjs](../scripts/relaunch-worker.mjs) afin d'éviter les dépassements de délai de l'analyse non bornée `tasklist /FI USERNAME` en exécutant d'abord un `tasklist /FO CSV /NH` rapide sans filtre, en ignorant `PID 0` (`System Idle Process`) non concerné, puis en restreignant la requête par paire `IMAGENAME + USERNAME` correspondante avec prise en charge des messages localisés sans résultat uniquement lorsque des processus d'écriture sont présents.
-- **Correction des échecs de redémarrage proxy en mode WSL2 et des boucles de désynchronisation `not-applied` (closes #113)** : copie systématique de `relaunch-worker.mjs` vers `%TEMP%` sous Windows avec répertoire de travail `cwd` assorti (évitant les blocages 9P UNC au-delà du délai ACK de 6 s), transmission et validation par liste blanche de `--wsl-distro=<distro>`, et propagation ou nettoyage automatique des variables proxy, `AGY_POWERTOOLS_PROXY_SPEC` et `GODEBUG` via des entrées `WSLENV` `/u` unidirectionnelles dans [relaunch-worker.mjs](../scripts/relaunch-worker.mjs) pour les tâches WSL2.
+- **Correction des échecs de redémarrage proxy en mode WSL2 et des boucles de désynchronisation `not-applied` (closes #113)** : copie systématique de `relaunch-worker.mjs` vers `%TEMP%` sous Windows avec répertoire de travail `cwd` assorti (évitant les blocages 9P UNC au-delà du délai ACK de 6 s), transmission et validation par liste blanche de `--wsl-distro=<distro>`, et propagation ou nettoyage automatique des variables proxy, `AGY_TOOLKIT_PROXY_SPEC` et `GODEBUG` via des entrées `WSLENV` `/u` unidirectionnelles dans [relaunch-worker.mjs](../scripts/relaunch-worker.mjs) pour les tâches WSL2.
 - **Priorité aux environnements d'exécution Node 22.5+ compatibles `node:sqlite` sur les hôtes SSH distants (intégrant la PR #117, merci `@dubhe`)** : mise à jour de [ssh-remote.mjs](../lib/ssh-remote.mjs) pour sonder `nvm`, `fnm`, `mise`, `asdf`, `volta` et `~/.antigravity-hub-server/bin/agy-node` afin de sélectionner la version la plus récente de Node compatible `node:sqlite`, avec filtrage ancré des segments de version et compatibilité sécurisée avec `set -e`.
 
 ### v2.16.13
@@ -358,5 +358,5 @@ Voir l'historique complet dans [README_EN.md](../README_EN.md#changelog).
 ## Licence et liens
 
 - **Licence** : [MIT License](../LICENSE) (calendrier de plage de dates personnalisé adapté de HextaUI avec `react-day-picker` et `date-fns` ; voir [lib/vendor/NOTICE.txt](../lib/vendor/NOTICE.txt))
-- **Problèmes** : [GitHub Issues](https://github.com/WhiteBr1ck/agy-powertools/issues) (merci d'indiquer le système d'exploitation, la version d'Antigravity et la version du plugin)
+- **Problèmes** : [GitHub Issues](https://github.com/WhiteBr1ck/agy-toolkit/issues) (merci d'indiquer le système d'exploitation, la version d'Antigravity et la version du plugin)
 - **Communauté** : [LINUX DO](https://linux.do/)

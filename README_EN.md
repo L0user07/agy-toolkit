@@ -1,13 +1,13 @@
 <div align="center">
-  <img src="assets/logo.svg" width="72" height="72" alt="Agy Powertools Logo" />
-  <h1>Agy Powertools</h1>
+  <img src="assets/logo.svg" width="72" height="72" alt="Agy Toolkit Logo" />
+  <h1>Agy Toolkit</h1>
   <p><strong>Native enhancement plugin for Antigravity 2.0</strong></p>
   <p>Multilingual UI, context &amp; usage stats, compact layout, session branching &amp; editing, multi-account switching, no-TUN proxy, SSH &amp; WSL2 support</p>
   <!-- plugin-badges:start -->
   <p>
-    <a href="https://github.com/WhiteBr1ck/agy-powertools/releases"><img src="https://img.shields.io/github/v/release/WhiteBr1ck/agy-powertools?label=Release&color=2563eb" height="20" alt="Release" /></a>
-    <a href="https://github.com/WhiteBr1ck/agy-powertools/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/WhiteBr1ck/agy-powertools/ci.yml?label=CI" height="20" alt="CI" /></a>
-    <a href="LICENSE"><img src="https://img.shields.io/github/license/WhiteBr1ck/agy-powertools?label=License&color=16a34a" height="20" alt="MIT License" /></a>
+    <a href="https://github.com/WhiteBr1ck/agy-toolkit/releases"><img src="https://img.shields.io/github/v/release/WhiteBr1ck/agy-toolkit?label=Release&color=2563eb" height="20" alt="Release" /></a>
+    <a href="https://github.com/WhiteBr1ck/agy-toolkit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/WhiteBr1ck/agy-toolkit/ci.yml?label=CI" height="20" alt="CI" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/github/license/WhiteBr1ck/agy-toolkit?label=License&color=16a34a" height="20" alt="MIT License" /></a>
     <img src="https://img.shields.io/badge/Antigravity-2.35.0-0f172a" height="20" alt="Antigravity 2.35.0" />
     <img src="https://img.shields.io/badge/Node.js-%3E%3D22.13-339933" height="20" alt="Node.js >= 22.13" />
     <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20WSL2-475569" height="20" alt="Platform" />
@@ -24,7 +24,7 @@
 </div>
 
 <p align="center">
-  <img src="docs/images/hero-workspace.png" alt="Agy Powertools workspace" width="100%" />
+  <img src="docs/images/hero-workspace.png" alt="Agy Toolkit workspace" width="100%" />
 </p>
 
 > Attaches to Antigravity 2.0 over the local debugging interface and reads local SQLite and JSONL session files in read-only mode. It does not patch client installation files or open external web pages.
@@ -126,13 +126,13 @@
 
 Send this prompt to Antigravity or another local coding agent:
 
-> Please install Agy Powertools from https://github.com/WhiteBr1ck/agy-powertools . Read README_EN.md and docs/INSTALL_AGENT.md first, and run the unified installer provided by the project using local Node.js or Antigravity's bundled runtime. Keep all other plugins, account settings, and chat history intact, and do not force-close the running client. Verify the installed version afterward and remind me if a client restart is needed.
+> Please install Agy Toolkit from https://github.com/WhiteBr1ck/agy-toolkit . Read README_EN.md and docs/INSTALL_AGENT.md first, and run the unified installer provided by the project using local Node.js or Antigravity's bundled runtime. Keep all other plugins, account settings, and chat history intact, and do not force-close the running client. Verify the installed version afterward and remind me if a client restart is needed.
 
 See [Agent installation guide](docs/INSTALL_AGENT.md) for details.
 
 ### Option 2: Command line
 
-Download and extract the latest ZIP from [Releases](https://github.com/WhiteBr1ck/agy-powertools/releases) (or clone this repository), then run:
+Download and extract the latest ZIP from [Releases](https://github.com/WhiteBr1ck/agy-toolkit/releases) (or clone this repository), then run:
 
 ```powershell
 # Windows (PowerShell)
@@ -215,8 +215,8 @@ Every setting applies live in **Powertools -> Settings** and saves automatically
 | `ANTIGRAVITY_USER_DATA_DIR` | Custom Antigravity user-data directory for isolated profiles |
 | `ANTIGRAVITY_CLI_DATA_DIR` | Custom `agy` CLI data directory (defaults to `~/.gemini/antigravity-cli`) |
 | `ANTIGRAVITY_CDP_PORT_FILE` | Explicit path to `DevToolsActivePort` (also honors `AGY_BROWSER_ACTIVE_PORT_FILE`) |
-| `~/.gemini/config/plugins/agy-powertools/` | Installed plugin files and runtime scripts |
-| `~/.gemini/antigravity/plugin_data/agy-powertools/` | Saved settings, account metadata, quota samples, and pricing cache |
+| `~/.gemini/config/plugins/agy-toolkit/` | Installed plugin files and runtime scripts |
+| `~/.gemini/antigravity/plugin_data/agy-toolkit/` | Saved settings, account metadata, quota samples, and pricing cache |
 
 </details>
 
@@ -266,7 +266,7 @@ Every setting applies live in **Powertools -> Settings** and saves automatically
 
 ### v2.16.14
 - **Fix Windows account-switch regression reporting `process-list-unavailable` and skipping credential restore (closes #120)**: Rewrites `listWindowsCredentialWriters()` in [relaunch-worker.mjs](scripts/relaunch-worker.mjs) to avoid slow unbounded `tasklist /FI USERNAME` timeouts by running fast unfiltered `tasklist /FO CSV /NH` first, skipping non-matching `PID 0` (`System Idle Process`), and narrowing per matched `IMAGENAME + USERNAME` with localized zero-match support only when writers are present.
-- **Fix WSL2 proxy relaunch failures and `not-applied` mismatch loops (closes #113)**: Always copies `relaunch-worker.mjs` to Windows `%TEMP%` with matching `cwd` (avoiding 9P UNC stalls past the 6s ACK timeout), forwards and allowlists `--wsl-distro=<distro>`, and propagates/cleans up proxy variables, `AGY_POWERTOOLS_PROXY_SPEC`, and `GODEBUG` via unidirectional `WSLENV` `/u` entries for WSL2 jobs.
+- **Fix WSL2 proxy relaunch failures and `not-applied` mismatch loops (closes #113)**: Always copies `relaunch-worker.mjs` to Windows `%TEMP%` with matching `cwd` (avoiding 9P UNC stalls past the 6s ACK timeout), forwards and allowlists `--wsl-distro=<distro>`, and propagates/cleans up proxy variables, `AGY_TOOLKIT_PROXY_SPEC`, and `GODEBUG` via unidirectional `WSLENV` `/u` entries for WSL2 jobs.
 - **Prefer `node:sqlite`-capable Node 22.5+ runtimes on SSH remote hosts (incorporating PR #117, thanks `@dubhe`)**: Updates [ssh-remote.mjs](lib/ssh-remote.mjs) to probe `nvm`, `fnm`, `mise`, `asdf`, `volta`, and `~/.antigravity-hub-server/bin/agy-node` for the highest `node:sqlite`-capable Node runtime with anchored version-segment filtering and `set -e` safety.
 
 ### v2.16.13
@@ -356,7 +356,7 @@ Every setting applies live in **Powertools -> Settings** and saves automatically
 - **Fix macOS cold-start auto-relaunch cooldown and concurrent race (#64)**: Clears relaunch cooldown timestamps once debug port or proxy is ready, adds startup proxy retries, and coordinates cold-start proxy probing with missing-debug-port checks so concurrent paths schedule at most one relaunch.
 - **Fix inline edit shortcuts and draft recovery (#70)**: Respects host `sendWithModEnter` preference (allowing plain Enter newlines when mod-enter send is active while supporting `Cmd/Ctrl+Enter` submit), clarifies the edit banner, and restores the pre-edit draft and attachments if another window starts the conversation.
 - **Prevent fallback outline flash on conversation switch (#74)**: Adds a 220 ms grace window for native `conversation-navigator` to mount before rendering `.pt-outline`.
-- **Add custom localization overrides, 2.35 slash-command translations, and OS locale defaults (#68, #69)**: Loads additive overrides from `plugin_data/agy-powertools/custom-i18n.json`, translates 10 new 2.35 slash commands, initializes default language from the OS locale (BCP-47 and POSIX underscore locales), and resets settings via backend `settings.reset`.
+- **Add custom localization overrides, 2.35 slash-command translations, and OS locale defaults (#68, #69)**: Loads additive overrides from `plugin_data/agy-toolkit/custom-i18n.json`, translates 10 new 2.35 slash commands, initializes default language from the OS locale (BCP-47 and POSIX underscore locales), and resets settings via backend `settings.reset`.
 - **Community PRs**:
   - **SSH remote early-boot recovery (PR #67, closes #66, thanks `@qimengdunjia`)**: Tolerates unavailable `service()` during early SSH boot and re-applies options when settings update.
   - **Antigravity CLI telemetry merge and Argon quota pool (PR #71, thanks `@zhangyu-ch`)**: Merges `~/.gemini/antigravity-cli/conversations/*.db` into usage analytics, self-heals pre-upgrade quota checkpoints, and separates the `argon` quota pool.
@@ -437,7 +437,7 @@ Every setting applies live in **Powertools -> Settings** and saves automatically
 ### v2.14.0
 - **Windows Antigravity + WSL2 backend support (#21, thanks `@Hopeless` for the design and testing)**:
   - Detects WSL2 and resolves Windows `%APPDATA%\Antigravity\DevToolsActivePort`; connects directly in Mirrored mode and falls back to a Windows `node.exe` / `agy-node.exe` TCP-over-stdio bridge in default NAT mode.
-  - Adds `vault.probe()` with explicit error reporting; pairs atomic `0600` WSL2 token/scope files with isolated Windows Credential Manager backup slots (`agy-powertools:wsl:<distro>:account:<id>`).
+  - Adds `vault.probe()` with explicit error reporting; pairs atomic `0600` WSL2 token/scope files with isolated Windows Credential Manager backup slots (`agy-toolkit:wsl:<distro>:account:<id>`).
   - Delegates `.lnk` maintenance and `Antigravity.exe` relaunch to Windows `powershell.exe` from WSL2, falls back to `manualRestartRequired` if relaunch fails after switching, and cleans up dead-PID runtime JSON files on startup.
 
 ### v2.13.9
@@ -476,5 +476,5 @@ Every setting applies live in **Powertools -> Settings** and saves automatically
 ## License & Links
 
 - **License**: [MIT License](LICENSE) (custom date-range calendar adapted from HextaUI using `react-day-picker` and `date-fns`; see [lib/vendor/NOTICE.txt](lib/vendor/NOTICE.txt))
-- **Issues**: [GitHub Issues](https://github.com/WhiteBr1ck/agy-powertools/issues) (please include OS, Antigravity version, and plugin version)
+- **Issues**: [GitHub Issues](https://github.com/WhiteBr1ck/agy-toolkit/issues) (please include OS, Antigravity version, and plugin version)
 - **Community**: [LINUX DO](https://linux.do/)

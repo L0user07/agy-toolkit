@@ -105,7 +105,7 @@ test('inspectProxyRuntime classifies disabled, not-applied, active, config-chang
   assert.equal(cold.mismatch, true);
   assert.equal(cold.managedByPowertools, false);
 
-  // External HTTP_PROXY matching proxyUrl WITHOUT AGY_POWERTOOLS_PROXY_SPEC is still 'not-applied' because Chromium missed --proxy-server (Issue #93)
+  // External HTTP_PROXY matching proxyUrl WITHOUT AGY_TOOLKIT_PROXY_SPEC is still 'not-applied' because Chromium missed --proxy-server (Issue #93)
   const externalSame = inspectProxyRuntime(
     { proxyEnabled: true, proxyUrl: 'http://127.0.0.1:7897', proxyBypass: DEFAULT_PROXY_BYPASS, proxyForceHttp1: false },
     { HTTP_PROXY: 'http://127.0.0.1:7897' }
@@ -127,7 +127,7 @@ test('inspectProxyRuntime classifies disabled, not-applied, active, config-chang
   const spec = proxySpecFromSettings({ proxyEnabled: true, proxyUrl: 'http://127.0.0.1:7897', proxyBypass: DEFAULT_PROXY_BYPASS, proxyForceHttp1: true });
   const active = inspectProxyRuntime(
     { proxyEnabled: true, proxyUrl: 'http://127.0.0.1:7897', proxyBypass: DEFAULT_PROXY_BYPASS, proxyForceHttp1: true },
-    { HTTPS_PROXY: 'http://127.0.0.1:7897', GODEBUG: 'http2client=0', AGY_POWERTOOLS_PROXY_SPEC: spec.specKey }
+    { HTTPS_PROXY: 'http://127.0.0.1:7897', GODEBUG: 'http2client=0', AGY_TOOLKIT_PROXY_SPEC: spec.specKey }
   );
   assert.equal(active.reason, 'active');
   assert.equal(active.mismatch, false);
@@ -136,7 +136,7 @@ test('inspectProxyRuntime classifies disabled, not-applied, active, config-chang
   // User changes proxy port or HTTP/1.1 toggle
   const changed = inspectProxyRuntime(
     { proxyEnabled: true, proxyUrl: 'http://127.0.0.1:7898', proxyBypass: DEFAULT_PROXY_BYPASS, proxyForceHttp1: true },
-    { HTTPS_PROXY: 'http://127.0.0.1:7897', GODEBUG: 'http2client=0', AGY_POWERTOOLS_PROXY_SPEC: spec.specKey }
+    { HTTPS_PROXY: 'http://127.0.0.1:7897', GODEBUG: 'http2client=0', AGY_TOOLKIT_PROXY_SPEC: spec.specKey }
   );
   assert.equal(changed.reason, 'config-changed');
   assert.equal(changed.mismatch, true);
@@ -144,7 +144,7 @@ test('inspectProxyRuntime classifies disabled, not-applied, active, config-chang
   // User turns proxy off while current window is still running Powertools proxy
   const needsDisable = inspectProxyRuntime(
     { proxyEnabled: false, proxyUrl: 'http://127.0.0.1:7897', proxyBypass: DEFAULT_PROXY_BYPASS, proxyForceHttp1: false },
-    { HTTPS_PROXY: 'http://127.0.0.1:7897', AGY_POWERTOOLS_PROXY_SPEC: spec.specKey }
+    { HTTPS_PROXY: 'http://127.0.0.1:7897', AGY_TOOLKIT_PROXY_SPEC: spec.specKey }
   );
   assert.equal(needsDisable.reason, 'needs-disable');
   assert.equal(needsDisable.mismatch, true);

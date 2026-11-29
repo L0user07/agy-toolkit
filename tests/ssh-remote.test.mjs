@@ -418,8 +418,8 @@ test('startNativeIntegration routes SSH windows to remoteTelemetry, isolates dis
                   }
                 };
               }
-              if (expr.includes('globalThis.__agyPowertoolsReceive')) {
-                const match = expr.match(/globalThis\.__agyPowertoolsReceive\?\.\((\d+),([\s\S]+)\)$/);
+              if (expr.includes('globalThis.__agyToolkitReceive')) {
+                const match = expr.match(/globalThis\.__agyToolkitReceive\?\.\((\d+),([\s\S]+)\)$/);
                 if (match) replies.push({ id: Number(match[1]), payload: JSON.parse(match[2]) });
                 return { result: { value: true } };
               }
@@ -449,7 +449,7 @@ test('startNativeIntegration routes SSH windows to remoteTelemetry, isolates dis
 
     const sendRpc = (client, id, body) => client.emit({
       method: 'Runtime.bindingCalled',
-      params: { name: '__agyPowertoolsHost', executionContextId: 10, payload: JSON.stringify({ id, ...body }) }
+      params: { name: '__agyToolkitHost', executionContextId: 10, payload: JSON.stringify({ id, ...body }) }
     });
 
     await sendRpc(localClient, 1, { method: 'state', conversationId: 'c-local' });
@@ -539,8 +539,8 @@ test('local state cache invalidates on task.md edits, execution.live/subagent ti
             if (method === 'Runtime.evaluate') {
               const expr = String(params.expression || '');
               if (expr.includes('navigator.userAgent')) return { result: { value: { ua: 'Antigravity/2.35.2', sshKind: '', sshHost: '', title: target.title } } };
-              if (expr.includes('globalThis.__agyPowertoolsReceive')) {
-                const match = expr.match(/globalThis\.__agyPowertoolsReceive\?\.\((\d+),([\s\S]+)\)$/);
+              if (expr.includes('globalThis.__agyToolkitReceive')) {
+                const match = expr.match(/globalThis\.__agyToolkitReceive\?\.\((\d+),([\s\S]+)\)$/);
                 if (match) replies.push({ id: Number(match[1]), payload: JSON.parse(match[2]) });
                 return { result: { value: true } };
               }
@@ -559,7 +559,7 @@ test('local state cache invalidates on task.md edits, execution.live/subagent ti
     const rpc = async (id, body) => {
       await capturedClient.emit({
         method: 'Runtime.bindingCalled',
-        params: { name: '__agyPowertoolsHost', executionContextId: 10, payload: JSON.stringify({ id, ...body }) }
+        params: { name: '__agyToolkitHost', executionContextId: 10, payload: JSON.stringify({ id, ...body }) }
       });
       return capturedClient.replies.find(r => r.id === id)?.payload;
     };

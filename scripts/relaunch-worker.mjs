@@ -32,7 +32,7 @@ const ALLOWED_PROXY_ENV_KEYS = new Set([
   'all_proxy',
   'NO_PROXY',
   'no_proxy',
-  'AGY_POWERTOOLS_PROXY_SPEC',
+  'AGY_TOOLKIT_PROXY_SPEC',
   'GODEBUG'
 ]);
 const PROXY_URL_VALUE_RE = /^(?:https?|socks5h?):\/\/[^\x00-\x1f\x7f\s'"`\\;$|&<>]{1,256}$/;
@@ -58,7 +58,7 @@ const CLEAR_PROXY_ENV_UPPER = new Set([
   'HTTPS_PROXY',
   'ALL_PROXY',
   'NO_PROXY',
-  'AGY_POWERTOOLS_PROXY_SPEC'
+  'AGY_TOOLKIT_PROXY_SPEC'
 ]);
 
 function sleep(ms) {
@@ -189,7 +189,7 @@ export function validateRelaunchJob(
         if (value !== 'http2client=0') return { valid: false, reason: 'disallowed-godebug' };
       } else if (key === 'NO_PROXY' || key === 'no_proxy') {
         if (!NO_PROXY_VALUE_RE.test(value)) return { valid: false, reason: 'invalid-no-proxy' };
-      } else if (key === 'AGY_POWERTOOLS_PROXY_SPEC') {
+      } else if (key === 'AGY_TOOLKIT_PROXY_SPEC') {
         if (!PROXY_SPEC_VALUE_RE.test(value)) return { valid: false, reason: 'invalid-proxy-spec' };
       } else {
         if (!PROXY_URL_VALUE_RE.test(value)) return { valid: false, reason: 'invalid-proxy-url' };
@@ -390,7 +390,7 @@ function updateWslEnvForProxy(env, job, { hasPluginProxySpec = false, clearedGod
     );
     nextEntries = nextEntries.filter(entry => {
       const upper = entry.split('/')[0].toUpperCase();
-      if (upper === 'AGY_POWERTOOLS_PROXY_SPEC') return false;
+      if (upper === 'AGY_TOOLKIT_PROXY_SPEC') return false;
       if (hasPluginProxySpec) {
         if (CLEAR_PROXY_ENV_UPPER.has(upper)) return false;
         if (upper === 'GODEBUG' && !hasRemainingUserGodebug) return false;
@@ -435,7 +435,7 @@ export function buildCleanTargetEnv(baseEnv, job) {
     }
   } else {
     hasPluginProxySpec = Object.keys(env).some(
-      key => key.toUpperCase() === 'AGY_POWERTOOLS_PROXY_SPEC' && Boolean(env[key])
+      key => key.toUpperCase() === 'AGY_TOOLKIT_PROXY_SPEC' && Boolean(env[key])
     );
     if (hasPluginProxySpec) {
       for (const key of Object.keys(env)) {

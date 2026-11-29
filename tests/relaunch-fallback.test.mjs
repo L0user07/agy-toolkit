@@ -30,12 +30,12 @@ function createFakeVault(initial = {}) {
       return { ok: true, bytes: 128, hash: hashOf(val) };
     },
     remove(target) { slots.delete(target); return { ok: true }; },
-    saveActiveTo(id) { return this.copy('gemini:antigravity', `agy-powertools:account:${id}`); },
-    restoreToActive(id) { return this.copy(`agy-powertools:account:${id}`, 'gemini:antigravity'); },
-    hasSaved(id) { return this.has(`agy-powertools:account:${id}`); },
-    inspectSaved(id) { return this.inspect(`agy-powertools:account:${id}`); },
+    saveActiveTo(id) { return this.copy('gemini:antigravity', `agy-toolkit:account:${id}`); },
+    restoreToActive(id) { return this.copy(`agy-toolkit:account:${id}`, 'gemini:antigravity'); },
+    hasSaved(id) { return this.has(`agy-toolkit:account:${id}`); },
+    inspectSaved(id) { return this.inspect(`agy-toolkit:account:${id}`); },
     inspectActive() { return this.inspect('gemini:antigravity'); },
-    removeSaved(id) { return this.remove(`agy-powertools:account:${id}`); }
+    removeSaved(id) { return this.remove(`agy-toolkit:account:${id}`); }
   };
 }
 
@@ -446,13 +446,13 @@ test('native-ui resets switchingInProgress on manualRestartRequired across switc
       setEnabled() {}, setStageUpdates() {}, setEfficientIO() {}, setContextLimit() {}, setSidebarProjectLimit() {},
       dispose() {}
     },
-    __agyPowertoolsHost: raw => {
+    __agyToolkitHost: raw => {
       const msg = JSON.parse(raw);
       queueMicrotask(() => {
         if (msg.method === 'settings.get') {
-          ctx.__agyPowertoolsReceive(msg.id, { enabled: true, multiAccount: true, autoSwitchAccount: false, proxyEnabled: true, proxyUrl: 'http://127.0.0.1:7897', language: 'zh-CN' });
+          ctx.__agyToolkitReceive(msg.id, { enabled: true, multiAccount: true, autoSwitchAccount: false, proxyEnabled: true, proxyUrl: 'http://127.0.0.1:7897', language: 'zh-CN' });
         } else if (msg.method === 'proxy.status') {
-          ctx.__agyPowertoolsReceive(msg.id, {
+          ctx.__agyToolkitReceive(msg.id, {
             configured: true,
             configuredUrl: 'http://127.0.0.1:7897',
             configuredDisplayUrl: 'http://127.0.0.1:7897',
@@ -463,9 +463,9 @@ test('native-ui resets switchingInProgress on manualRestartRequired across switc
             canRelaunch: true
           });
         } else if (msg.method === 'proxy.relaunch') {
-          ctx.__agyPowertoolsReceive(msg.id, proxyRelaunchReply);
+          ctx.__agyToolkitReceive(msg.id, proxyRelaunchReply);
         } else if (msg.method === 'accounts.list' || msg.method === 'accounts.syncActive' || msg.method === 'accounts.refreshLocalQuotas') {
-          ctx.__agyPowertoolsReceive(msg.id, {
+          ctx.__agyToolkitReceive(msg.id, {
             ok: true,
             activeId: 'acct-a',
             accounts: [
@@ -474,13 +474,13 @@ test('native-ui resets switchingInProgress on manualRestartRequired across switc
             ]
           });
         } else if (msg.method === 'accounts.prepareAdd') {
-          ctx.__agyPowertoolsReceive(msg.id, { ok: true, prevCredHash: 'H_a' });
+          ctx.__agyToolkitReceive(msg.id, { ok: true, prevCredHash: 'H_a' });
         } else if (msg.method === 'accounts.switch') {
-          ctx.__agyPowertoolsReceive(msg.id, switchReply);
+          ctx.__agyToolkitReceive(msg.id, switchReply);
         } else if (msg.method === 'accounts.completeAdd') {
-          ctx.__agyPowertoolsReceive(msg.id, completeAddReply);
+          ctx.__agyToolkitReceive(msg.id, completeAddReply);
         } else {
-          ctx.__agyPowertoolsReceive(msg.id, {});
+          ctx.__agyToolkitReceive(msg.id, {});
         }
       });
     },
@@ -539,7 +539,7 @@ test('native-ui resets switchingInProgress on manualRestartRequired across switc
   const afterSafety = await capturedEnv.refreshAccountQuotas();
   assert.equal(afterSafety.ok, true, '20s safety timer must reset switchingInProgress if Antigravity stayed open');
 
-  ctx.__agyPowertools.dispose();
+  ctx.__agyToolkit.dispose();
 });
 
 test('ProxySettings surfaces error feedback and never wedges on green relaunching text when relaunchWithProxy returns manualRestartRequired', async () => {
@@ -715,9 +715,9 @@ test('native-host proxy.relaunch returns fail-closed manualRestartRequired with 
         async send(method, params) {
           if (method === 'Page.getFrameTree') return { frameTree: { frame: { id: 'frame' } } };
           if (method === 'Page.addScriptToEvaluateOnNewDocument') return { identifier: 'script' };
-          if (params?.expression?.startsWith('globalThis.__agyPowertoolsReceive?.(')) {
+          if (params?.expression?.startsWith('globalThis.__agyToolkitReceive?.(')) {
             vm.runInNewContext(params.expression, {
-              __agyPowertoolsReceive: (id, data) => { lastReply = JSON.parse(JSON.stringify(data)); }
+              __agyToolkitReceive: (id, data) => { lastReply = JSON.parse(JSON.stringify(data)); }
             });
           }
           return { result: { value: false } };
@@ -729,7 +729,7 @@ test('native-host proxy.relaunch returns fail-closed manualRestartRequired with 
 
     // First call blocked -> fails closed with manualRestartRequired, manualCommand, and NO error lock
     lastReply = null;
-    await receiveEvent({ method: 'Runtime.bindingCalled', params: { name: '__agyPowertoolsHost', executionContextId: 10, payload: JSON.stringify({ id: 1, method: 'proxy.relaunch', force: true }) } });
+    await receiveEvent({ method: 'Runtime.bindingCalled', params: { name: '__agyToolkitHost', executionContextId: 10, payload: JSON.stringify({ id: 1, method: 'proxy.relaunch', force: true }) } });
     assert.equal(verifyCalls, 1);
     assert.equal(lastReply.ok, false);
     assert.equal(lastReply.relaunching, false);
@@ -740,7 +740,7 @@ test('native-host proxy.relaunch returns fail-closed manualRestartRequired with 
 
     // Immediate retry must NOT fail with the 10s "正在重启 Antigravity，请稍候" lockout
     lastReply = null;
-    await receiveEvent({ method: 'Runtime.bindingCalled', params: { name: '__agyPowertoolsHost', executionContextId: 10, payload: JSON.stringify({ id: 2, method: 'proxy.relaunch', force: true }) } });
+    await receiveEvent({ method: 'Runtime.bindingCalled', params: { name: '__agyToolkitHost', executionContextId: 10, payload: JSON.stringify({ id: 2, method: 'proxy.relaunch', force: true }) } });
     assert.equal(verifyCalls, 2);
     assert.equal(lastReply.error, undefined);
     assert.equal(lastReply.manualRestartRequired, true);
@@ -765,7 +765,7 @@ test('Issue #100: Aux Pane resets update progress on installing -> idle, updates
     status: 'available',
     version: '2.18.1',
     canInstall: true,
-    releaseUrl: 'https://github.com/WhiteBr1ck/agy-powertools/releases/tag/v2.18.1',
+    releaseUrl: 'https://github.com/WhiteBr1ck/agy-toolkit/releases/tag/v2.18.1',
     notes: 'Fix Aux Pane stuck progress'
   };
   const sb = createSidecarDomSandbox(renderAuxPaneHtml({ version: '2.18.0', language: 'zh-CN' }), {
@@ -818,7 +818,7 @@ test('Issue #100: Aux Pane resets update progress on installing -> idle, updates
   };
   await statusPoll.fn();
 
-  assert.equal(stateText.textContent, 'Agy Powertools 2.18.1', 'Version badge must reflect new sidecar version');
+  assert.equal(stateText.textContent, 'Agy Toolkit 2.18.1', 'Version badge must reflect new sidecar version');
   assert.equal(updatePoll.cleared, true, '900ms update poll timer must stop on installing -> idle');
   assert.equal(checkBtn.disabled, false, 'Check update button must re-enable after installing -> idle');
   assert.equal(installBtn.hidden, true, 'Stale install button must hide once on latest version');
@@ -881,7 +881,7 @@ test('Issue #100: Aux Pane resets update progress on installing -> idle, updates
   assert.equal(sb2.elements.get('install-update-btn').hidden, true);
   assert.equal(sb2.elements.get('update-feedback').hidden, true);
   assert.equal(sb2.elements.get('update-feedback').textContent, '');
-  assert.equal(sb2.elements.get('state-text').textContent, 'Agy Powertools 2.18.2');
+  assert.equal(sb2.elements.get('state-text').textContent, 'Agy Toolkit 2.18.2');
 });
 
 test('PR #106: Aux Pane guards submitting phase, out-of-order status/progress polls, non-active POST replies, and retry failure timestamps', async () => {
@@ -1012,7 +1012,7 @@ test('Issue #124: Aux Pane adopts latest release or re-checks on VERSION_CHANGED
     status: 'available',
     version: '2.21.0',
     canInstall: true,
-    releaseUrl: 'https://github.com/WhiteBr1ck/agy-powertools/releases/tag/v2.21.0',
+    releaseUrl: 'https://github.com/WhiteBr1ck/agy-toolkit/releases/tag/v2.21.0',
     notes: 'Fresh release notes'
   };
   const sbDirect = createSidecarDomSandbox(renderAuxPaneHtml({ version: '2.19.0', language: 'zh-CN' }), {
@@ -1217,9 +1217,9 @@ test('Issues #141, #145 & PR #143: native-host exposes proxy autoRelaunchState a
               const expr = String(params?.expression || '');
               if (isSwarm) swarmEvals.push(expr);
               else hubEvals.push(expr);
-              if (expr.startsWith('globalThis.__agyPowertoolsReceive?.(')) {
+              if (expr.startsWith('globalThis.__agyToolkitReceive?.(')) {
                 vm.runInNewContext(expr, {
-                  __agyPowertoolsReceive: (id, data) => { replies.set(id, JSON.parse(JSON.stringify(data))); }
+                  __agyToolkitReceive: (id, data) => { replies.set(id, JSON.parse(JSON.stringify(data))); }
                 });
               }
               if (expr.includes('ready:Boolean(globalThis.__agyLocalization)')) {
@@ -1238,7 +1238,7 @@ test('Issues #141, #145 & PR #143: native-host exposes proxy autoRelaunchState a
       replies.delete(id);
       await hubReceiveEvent({
         method: 'Runtime.bindingCalled',
-        params: { name: '__agyPowertoolsHost', executionContextId: 1, payload: JSON.stringify({ id, ...payload }) }
+        params: { name: '__agyToolkitHost', executionContextId: 1, payload: JSON.stringify({ id, ...payload }) }
       });
       return replies.get(id);
     };

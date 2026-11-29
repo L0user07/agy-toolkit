@@ -119,7 +119,7 @@ test('thinking-prompt-rule merges and removes managed language block cleanly', (
   const dir = mkdtempSync(join(tmpdir(), 'agy-rule-'));
   try {
     mkdirSync(join(dir, 'rules'), { recursive: true });
-    writeFileSync(join(dir, 'plugin.json'), JSON.stringify({ name: 'agy-powertools' }), 'utf8');
+    writeFileSync(join(dir, 'plugin.json'), JSON.stringify({ name: 'agy-toolkit' }), 'utf8');
     writeFileSync(join(dir, 'rules', 'AGENTS.md'), '# Base Rule\n', 'utf8');
 
     const added = syncThinkingPromptRule({ pluginDir: dir, enabled: true, nativeThinkingPrompt: true, language: 'zh-CN' });

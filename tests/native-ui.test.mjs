@@ -40,12 +40,12 @@ test('new-document injection waits for head and body and initializes exactly onc
   vm.runInContext(source, p.context);
   vm.runInContext(source, p.context);
   assert.equal(p.nodes.length, 0);
-  assert.equal(p.context.__agyPowertools, undefined);
+  assert.equal(p.context.__agyToolkit, undefined);
   assert.equal(p.callbacks.get('DOMContentLoaded').length, 1);
   p.document.head = p.node(); p.document.body = p.node();
   p.callbacks.get('DOMContentLoaded')[0]();
-  assert.equal(p.context.__agyPowertools.status.healthy, true);
-  assert.equal(p.context.__agyPowertoolsPending, undefined);
+  assert.equal(p.context.__agyToolkit.status.healthy, true);
+  assert.equal(p.context.__agyToolkitPending, undefined);
   assert.equal(p.nodes.length, 1);
   vm.runInContext(source, p.context);
   assert.equal(p.nodes.length, 1);
@@ -55,10 +55,10 @@ test('already-loaded injection initializes without waiting and disposes cleanly'
   const p = page(true);
   vm.runInContext(source, p.context);
   assert.equal(p.callbacks.has('DOMContentLoaded'), false);
-  assert.equal(p.context.__agyPowertools.status.healthy, true);
+  assert.equal(p.context.__agyToolkit.status.healthy, true);
   assert.equal(p.document.documentElement.hasAttribute('data-agy-keep-outline'), true);
-  p.context.__agyPowertools.dispose();
-  assert.equal(p.context.__agyPowertools, undefined);
+  p.context.__agyToolkit.dispose();
+  assert.equal(p.context.__agyToolkit, undefined);
   assert.equal(p.document.documentElement.hasAttribute('data-agy-keep-outline'), false);
   assert.ok(p.nodes.every(n => !n.isConnected));
 });
@@ -82,10 +82,10 @@ function fontPage(initial = {}) {
   p.context.__agyPanels = value => { env = value; return { dispose() {} }; };
   p.context.__agyNativeAdapter.installPage = () => true;
   p.context.__agyInitialSettings = stored;
-  p.context.__agyPowertoolsHost = raw => {
+  p.context.__agyToolkitHost = raw => {
     const req = JSON.parse(raw);
     if (req.method === 'settings.set') { writes.push(req.settings); stored = { ...stored, ...req.settings }; }
-    queueMicrotask(() => p.context.__agyPowertoolsReceive(req.id, req.method.startsWith('settings.') ? stored : {}));
+    queueMicrotask(() => p.context.__agyToolkitReceive(req.id, req.method.startsWith('settings.') ? stored : {}));
   };
   vm.runInContext(source, p.context);
   return { ...p, properties, writes, env, setStored: patch => { stored = { ...stored, ...patch }; } };
@@ -108,7 +108,7 @@ test('本地字体保存后立即应用，清空、总开关和卸载均恢复�
   }
   await p.env.change({ customFont: 'Maple Mono NF CN' });
   assert.equal(p.env.settingsError(), '');
-  assert.equal(p.context.__agyPowertools.settings.customFont, 'Maple Mono NF CN');
+  assert.equal(p.context.__agyToolkit.settings.customFont, 'Maple Mono NF CN');
   assert.equal(p.properties.get('--agy-custom-font'), '"Maple Mono NF CN"');
   assert.equal(p.document.documentElement.hasAttribute('data-agy-custom-font'), true);
   await p.env.change({ enabled: false });
@@ -119,7 +119,7 @@ test('本地字体保存后立即应用，清空、总开关和卸载均恢复�
   await p.env.change({ customFont: '' });
   assert.equal(p.properties.has('--agy-custom-font'), false);
   await p.env.change({ customFont: 'Maple Mono NF CN' });
-  p.context.__agyPowertools.dispose();
+  p.context.__agyToolkit.dispose();
   assert.equal(p.properties.has('--agy-custom-font'), false);
   assert.equal(p.document.documentElement.hasAttribute('data-agy-custom-font'), false);
 });
@@ -135,7 +135,7 @@ test('不存在或格式错误的字体明确报错，不保存、不覆盖已�
   }
   await p.env.change({ customFont: '' });
   assert.equal(p.env.settingsError(), '');
-  p.context.__agyPowertools.dispose();
+  p.context.__agyToolkit.dispose();
 });
 
 test('旧设置中的字体在本机不可用时显示错误，清空后可以恢复', async () => {
@@ -145,7 +145,7 @@ test('旧设置中的字体在本机不可用时显示错误，清空后可以�
   assert.equal(p.document.documentElement.hasAttribute('data-agy-custom-font'), false);
   await p.env.change({ customFont: '' });
   assert.equal(p.env.settingsError(), '');
-  p.context.__agyPowertools.dispose();
+  p.context.__agyToolkit.dispose();
 });
 
 test('字体检测错误不污染代理保存，语言切换及安装后同名重试可恢复', async () => {
@@ -164,7 +164,7 @@ test('字体检测错误不污染代理保存，语言切换及安装后同名�
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(p.env.customFontError(), '');
   assert.equal(p.document.documentElement.hasAttribute('data-agy-custom-font'), true);
-  p.context.__agyPowertools.dispose();
+  p.context.__agyToolkit.dispose();
 });
 
 test('系统字体清单规范化去重，接受 Canvas 同宽的已安装字体，并保留读取错误', async () => {
@@ -187,7 +187,7 @@ test('系统字体清单规范化去重，接受 Canvas 同宽的已安装字体
   await assert.rejects(p.env.loadLocalFonts, /权限被拒绝/);
   delete p.context.queryLocalFonts;
   await assert.rejects(p.env.loadLocalFonts, /不支持读取/);
-  p.context.__agyPowertools.dispose();
+  p.context.__agyToolkit.dispose();
 });
 
 test('权限接口异常或缺少用户手势时继续核验字形，并保留失败原因', async () => {
@@ -206,7 +206,7 @@ test('权限接口异常或缺少用户手势时继续核验字形，并保留�
     assert.match(p.env.customFontError(), /未检测到/);
     if (mode !== 'missing-method') assert.match(p.env.customFontError(), /Unsupported permission|SecurityError/);
     assert.equal(p.env.options().customFont, 'Maple Mono NF CN');
-    p.context.__agyPowertools.dispose();
+    p.context.__agyToolkit.dispose();
   }
 });
 
@@ -217,7 +217,7 @@ test('await 字体保存返回后已清除旧运行时错误并完成样式同�
   await p.env.change({ customFont: 'Maple Mono NF CN' });
   assert.equal(p.env.customFontError(), '');
   assert.equal(p.properties.get('--agy-custom-font'), '"Maple Mono NF CN"');
-  p.context.__agyPowertools.dispose();
+  p.context.__agyToolkit.dispose();
 });
 
 test('异步字体检测完成后不覆盖已关闭的插件，也不会在卸载后重新加样式', async () => {
@@ -234,7 +234,7 @@ test('异步字体检测完成后不覆盖已关闭的插件，也不会在卸�
   resolveFonts([{ family: 'Inter' }]);
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(p.properties.has('--agy-custom-font'), false);
-  p.context.__agyPowertools.dispose();
+  p.context.__agyToolkit.dispose();
   assert.equal(p.document.documentElement.hasAttribute('data-agy-custom-font'), false);
 });
 
@@ -258,8 +258,8 @@ test('multi-pane conversations with multiple composers stay healthy without trig
   p.context.__agyInitialSettings = { enabled: true, contextRing: true };
   vm.runInContext(source, p.context);
   assert.equal(renderedRings.length, 2);
-  assert.equal(p.context.__agyPowertools.status.healthy, true);
-  p.context.__agyPowertools.dispose();
+  assert.equal(p.context.__agyToolkit.status.healthy, true);
+  p.context.__agyToolkit.dispose();
 });
 
 test('side-question and split-pane composers fetch and render independent context and telemetry per cascadeId', async () => {
@@ -288,10 +288,10 @@ test('side-question and split-pane composers fetch and render independent contex
   p.context.__agyNativeAdapter.wrap = el => el;
   p.context.__agyNativeAdapter.composerCascadeId = el => el?.cid || '';
   const stateRequests = [];
-  p.context.__agyPowertoolsHost = raw => {
+  p.context.__agyToolkitHost = raw => {
     const req = JSON.parse(raw);
     if (req.method === 'settings.get') {
-      queueMicrotask(() => p.context.__agyPowertoolsReceive(req.id, { enabled: true, contextRing: true, speedStats: true }));
+      queueMicrotask(() => p.context.__agyToolkitReceive(req.id, { enabled: true, contextRing: true, speedStats: true }));
       return;
     }
     if (req.method === 'state') {
@@ -299,10 +299,10 @@ test('side-question and split-pane composers fetch and render independent contex
       const reply = req.conversationId === 'btw-conv'
         ? { conversationId: 'btw-conv', contextWindow: { usedPercent: 80.4, usedTokens: 632000, maxTokens: 786432, categories: [] }, telemetry: { tps: 38, latestTps: 60.4 }, turns: [], requests: [] }
         : { conversationId: 'main-conv', contextWindow: { usedPercent: 78.2, usedTokens: 615000, maxTokens: 786432, categories: [] }, telemetry: { tps: 38, latestTps: 51.7 }, turns: [], requests: [] };
-      queueMicrotask(() => p.context.__agyPowertoolsReceive(req.id, reply));
+      queueMicrotask(() => p.context.__agyToolkitReceive(req.id, reply));
       return;
     }
-    queueMicrotask(() => p.context.__agyPowertoolsReceive(req.id, {}));
+    queueMicrotask(() => p.context.__agyToolkitReceive(req.id, {}));
   };
   p.document.querySelectorAll = sel => {
     if (sel === '[data-testid="model-selector-trigger"]') return [mainTrigger, btwTrigger];
@@ -322,8 +322,8 @@ test('side-question and split-pane composers fetch and render independent contex
   assert.equal(btwData?.conversationId, 'btw-conv');
   assert.equal(btwData?.contextWindow?.usedPercent, 80.4);
   assert.equal(btwData?.telemetry?.latestTps, 60.4);
-  assert.equal(p.context.__agyPowertools.status.healthy, true);
-  p.context.__agyPowertools.dispose();
+  assert.equal(p.context.__agyToolkit.status.healthy, true);
+  p.context.__agyToolkit.dispose();
 });
 
 test('accountSwitcher respects multiAccount master switch, toggles native settings hide attr, and cleans up on dispose', () => {
@@ -338,7 +338,7 @@ test('accountSwitcher respects multiAccount master switch, toggles native settin
   vm.runInContext(source, pOff.context);
   assert.equal(offMounts.length, 0);
   assert.equal(pOff.document.documentElement.hasAttribute('data-agy-account-switcher'), false);
-  pOff.context.__agyPowertools.dispose();
+  pOff.context.__agyToolkit.dispose();
 
   const p = page(true);
   const mountedNodes = [];
@@ -364,10 +364,10 @@ test('accountSwitcher respects multiAccount master switch, toggles native settin
   p.context.__agyInitialSettings = { enabled: true, multiAccount: true, accountSwitcher: true };
   vm.runInContext(source, p.context);
   assert.equal(mountedNodes.length, 1);
-  assert.equal(mountedNodes[0].node.dataset.agyPowertoolsRoot, 'account-switcher');
+  assert.equal(mountedNodes[0].node.dataset.agyToolkitRoot, 'account-switcher');
   assert.equal(mountedNodes[0].before, settingsBtn);
   assert.equal(p.document.documentElement.hasAttribute('data-agy-account-switcher'), true);
-  p.context.__agyPowertools.dispose();
+  p.context.__agyToolkit.dispose();
   assert.equal(mountedNodes[0].node.isConnected, false);
   assert.equal(p.document.documentElement.hasAttribute('data-agy-account-switcher'), false);
 });
@@ -403,7 +403,7 @@ test('renderRoot does not repeatedly call insertBefore when before equals existi
   observerCb?.([{ target: { closest: () => null } }]);
   scheduled?.();
   assert.equal(insertCount, 1);
-  p.context.__agyPowertools.dispose();
+  p.context.__agyToolkit.dispose();
 });
 
 test('Powertools sidebar entry repositions after /customizations once /customizations mounts later', () => {
@@ -447,7 +447,7 @@ test('Powertools sidebar entry repositions after /customizations once /customiza
   p.context.__agyInitialSettings = { enabled: true };
   vm.runInContext(source, p.context);
   assert.equal(children.length, 2);
-  assert.equal(children[1].dataset.agyPowertoolsRoot, 'management');
+  assert.equal(children[1].dataset.agyToolkitRoot, 'management');
 
   // Now native React mounts Automations and Customizations after Powertools
   const automations = { id: 'auto', isConnected: true, parentElement: navContainer, nextSibling: null };
@@ -456,7 +456,7 @@ test('Powertools sidebar entry repositions after /customizations once /customiza
   syncSiblings();
   observerCb?.([{ target: { closest: () => null } }]);
   scheduled?.();
-  assert.deepEqual(children.map(c => c.id || c.dataset?.agyPowertoolsRoot), ['new-chat', 'auto', 'cust', 'management']);
+  assert.deepEqual(children.map(c => c.id || c.dataset?.agyToolkitRoot), ['new-chat', 'auto', 'cust', 'management']);
   const countAfterMove = insertCount;
 
   // Next mount tick must be a no-op (no flicker loop)
@@ -464,8 +464,8 @@ test('Powertools sidebar entry repositions after /customizations once /customiza
   scheduled?.();
   assert.equal(insertCount, countAfterMove);
 
-  p.context.__agyPowertools.dispose();
-  assert.equal(children.find(c => c.dataset?.agyPowertoolsRoot === 'management')?.isConnected, false);
+  p.context.__agyToolkit.dispose();
+  assert.equal(children.find(c => c.dataset?.agyToolkitRoot === 'management')?.isConnected, false);
 });
 
 test('cold-start proxy prompt banner appears on mismatch, handles unreachable port, dismisses, and cleans up on dispose', async () => {
@@ -501,14 +501,14 @@ test('cold-start proxy prompt banner appears on mismatch, handles unreachable po
   };
 
   const sent = [];
-  p.context.__agyPowertoolsHost = payload => {
+  p.context.__agyToolkitHost = payload => {
     const req = JSON.parse(payload);
     sent.push(req);
     queueMicrotask(() => {
       if (req.method === 'settings.get') {
-        p.context.__agyPowertoolsReceive(req.id, { enabled: true, proxyEnabled: true, proxyUrl: 'http://127.0.0.1:7897', language: 'zh-CN' });
+        p.context.__agyToolkitReceive(req.id, { enabled: true, proxyEnabled: true, proxyUrl: 'http://127.0.0.1:7897', language: 'zh-CN' });
       } else if (req.method === 'proxy.status') {
-        p.context.__agyPowertoolsReceive(req.id, {
+        p.context.__agyToolkitReceive(req.id, {
           configured: true,
           configuredUrl: 'http://127.0.0.1:7897',
           configuredDisplayUrl: 'http://127.0.0.1:7897',
@@ -519,7 +519,7 @@ test('cold-start proxy prompt banner appears on mismatch, handles unreachable po
           canRelaunch: true
         });
       } else if (req.method === 'proxy.relaunch') {
-        p.context.__agyPowertoolsReceive(req.id, req.force
+        p.context.__agyToolkitReceive(req.id, req.force
           ? { ok: true, relaunching: true, proxyActive: true }
           : { ok: false, portUnreachable: true, message: '代理端口 127.0.0.1:7897 无法连接' });
       }
@@ -549,7 +549,7 @@ test('cold-start proxy prompt banner appears on mismatch, handles unreachable po
   findBtn(banner, 'agy-proxy-banner-dismiss').click();
   assert.equal(findBanner(), undefined);
 
-  p.context.__agyPowertools.dispose();
+  p.context.__agyToolkit.dispose();
   assert.equal(bodyChildren.some(el => el.dataset.testid === 'agy-proxy-prompt-banner'), false);
 });
 
@@ -642,24 +642,24 @@ test('overview mounts both progress and overviewQuota in stable order without in
   p.context.ReactDOM = { createRoot() { return { render() {}, unmount() {} }; } };
   p.context.__agyNativeAdapter.installPage = () => true;
   p.context.__agyPanels = () => ({ Page: () => null, Sidebar: () => null, Progress: () => null, OverviewQuota: () => null, dispose() {} });
-  p.context.__agyPowertoolsHost = raw => {
+  p.context.__agyToolkitHost = raw => {
     const req = JSON.parse(raw);
     if (req.method === 'settings.get') {
-      queueMicrotask(() => p.context.__agyPowertoolsReceive(req.id, { enabled: true, progress: true, overviewQuota: true }));
+      queueMicrotask(() => p.context.__agyToolkitReceive(req.id, { enabled: true, progress: true, overviewQuota: true }));
       return;
     }
     if (req.method === 'state') {
-      queueMicrotask(() => p.context.__agyPowertoolsReceive(req.id, { conversationId: 'conv-ov', turns: [], requests: [], progress: { status: 'complete', tasks: [] } }));
+      queueMicrotask(() => p.context.__agyToolkitReceive(req.id, { conversationId: 'conv-ov', turns: [], requests: [], progress: { status: 'complete', tasks: [] } }));
       return;
     }
-    queueMicrotask(() => p.context.__agyPowertoolsReceive(req.id, {}));
+    queueMicrotask(() => p.context.__agyToolkitReceive(req.id, {}));
   };
   p.document.querySelector = sel => sel === '[data-testid="overview-panel"]' ? overview : null;
   p.context.__agyInitialSettings = { enabled: true, progress: true, overviewQuota: true };
   vm.runInContext(source, p.context);
   await new Promise(r => setImmediate(r));
   await new Promise(r => setImmediate(r));
-  assert.equal(children.map(c => c.dataset.agyPowertoolsRoot).join(','), 'progress,overview-quota');
+  assert.equal(children.map(c => c.dataset.agyToolkitRoot).join(','), 'progress,overview-quota');
   const stableCount = insertCount;
   // Re-trigger mount cycles multiple times -> zero extra insertBefore mutations
   for (let i = 0; i < 4; i++) {
@@ -667,7 +667,7 @@ test('overview mounts both progress and overviewQuota in stable order without in
     scheduled?.();
   }
   assert.equal(insertCount, stableCount);
-  p.context.__agyPowertools.dispose();
+  p.context.__agyToolkit.dispose();
 });
 
 test('startAddAccount awaits active sync and calls accounts.completeAdd, and refreshAccount skips quota.observe on credentialMismatch', async () => {
@@ -705,25 +705,25 @@ test('startAddAccount awaits active sync and calls accounts.completeAdd, and ref
     capturedEnv = env;
     return { Page: () => null, Sidebar: () => null, AccountSwitcher: () => null, dispose() {} };
   };
-  p.context.__agyPowertoolsHost = raw => {
+  p.context.__agyToolkitHost = raw => {
     const req = JSON.parse(raw);
     calls.push(req);
     queueMicrotask(() => {
       if (req.method === 'settings.get') {
-        p.context.__agyPowertoolsReceive(req.id, { enabled: true, multiAccount: true, autoSwitchAccount: true, language: 'zh-CN' });
+        p.context.__agyToolkitReceive(req.id, { enabled: true, multiAccount: true, autoSwitchAccount: true, language: 'zh-CN' });
       } else if (req.method === 'accounts.autoSwitchCandidate') {
-        p.context.__agyPowertoolsReceive(req.id, { candidate: { id: 'acct-a', email: 'alpha@example.com', name: 'Alpha' }, cooldownRemainingMs: 0 });
+        p.context.__agyToolkitReceive(req.id, { candidate: { id: 'acct-a', email: 'alpha@example.com', name: 'Alpha' }, cooldownRemainingMs: 0 });
       } else if (req.method === 'accounts.prepareAdd') {
-        p.context.__agyPowertoolsReceive(req.id, { ok: true, backedUpId: 'acct-a', prevCredHash: 'HASH_A', prevRefreshHash: 'RF_HASH_A', activeId: 'acct-a', accounts: [{ id: 'acct-a', email: 'alpha@example.com', hasCredential: true }] });
+        p.context.__agyToolkitReceive(req.id, { ok: true, backedUpId: 'acct-a', prevCredHash: 'HASH_A', prevRefreshHash: 'RF_HASH_A', activeId: 'acct-a', accounts: [{ id: 'acct-a', email: 'alpha@example.com', hasCredential: true }] });
       } else if (req.method === 'accounts.syncActive') {
         if (mismatchNextSync) {
-          p.context.__agyPowertoolsReceive(req.id, {
+          p.context.__agyToolkitReceive(req.id, {
             activeId: 'acct-b',
             accounts: [{ id: 'acct-b', email: 'beta@example.com', hasCredential: true }],
             credentialMismatch: { uiEmail: 'beta@example.com', credentialEmail: 'alpha@example.com' }
           });
         } else if (pendingIgnoredNextSync) {
-          p.context.__agyPowertoolsReceive(req.id, {
+          p.context.__agyToolkitReceive(req.id, {
             activeId: 'acct-b',
             accounts: [
               { id: 'acct-a', email: 'alpha@example.com', hasCredential: true },
@@ -732,7 +732,7 @@ test('startAddAccount awaits active sync and calls accounts.completeAdd, and ref
             pendingSwitchIgnored: true
           });
         } else {
-          p.context.__agyPowertoolsReceive(req.id, {
+          p.context.__agyToolkitReceive(req.id, {
             activeId: 'acct-b',
             accounts: [
               { id: 'acct-a', email: 'alpha@example.com', hasCredential: true },
@@ -741,7 +741,7 @@ test('startAddAccount awaits active sync and calls accounts.completeAdd, and ref
           });
         }
       } else if (req.method === 'accounts.completeAdd') {
-        p.context.__agyPowertoolsReceive(req.id, {
+        p.context.__agyToolkitReceive(req.id, {
           ok: true,
           relaunching: false,
           manualRestartRequired: true,
@@ -753,7 +753,7 @@ test('startAddAccount awaits active sync and calls accounts.completeAdd, and ref
           ]
         });
       } else {
-        p.context.__agyPowertoolsReceive(req.id, { ok: true });
+        p.context.__agyToolkitReceive(req.id, { ok: true });
       }
     });
   };
@@ -798,7 +798,7 @@ test('startAddAccount awaits active sync and calls accounts.completeAdd, and ref
   const afterObserve = calls.filter(c => c.method === 'quota.observe').length;
   assert.equal(afterObserve, beforeObserve);
 
-  p.context.__agyPowertools.dispose();
+  p.context.__agyToolkit.dispose();
 });
 
 test('refreshAccount handles out-of-order concurrency, failure retry without 60s lockout, missing buckets, vaultReason preservation, and loadDashboard(true) override', async () => {
@@ -873,29 +873,29 @@ test('refreshAccount handles out-of-order concurrency, failure retry without 60s
       { id: 'acct-2', email: 'bob@example.com', name: 'Bob', hasCredential: true }
     ]
   };
-  p.context.__agyPowertoolsHost = raw => {
+  p.context.__agyToolkitHost = raw => {
     const req = JSON.parse(raw);
     calls.push(req);
     if (req.method === 'dashboard' && stallFirstDashboard && !req.force) {
       stallFirstDashboard = false;
-      pendingDashboard = () => p.context.__agyPowertoolsReceive(req.id, { requests: [{ id: 'stale-dash' }] });
+      pendingDashboard = () => p.context.__agyToolkitReceive(req.id, { requests: [{ id: 'stale-dash' }] });
       return;
     }
     queueMicrotask(() => {
       if (req.method === 'settings.get') {
-        p.context.__agyPowertoolsReceive(req.id, { enabled: true, multiAccount: true, language: 'zh-CN' });
+        p.context.__agyToolkitReceive(req.id, { enabled: true, multiAccount: true, language: 'zh-CN' });
       } else if (req.method === 'accounts.list' || req.method === 'accounts.rename' || req.method === 'accounts.refreshLocalQuotas') {
-        p.context.__agyPowertoolsReceive(req.id, { ok: true, ...baseAccounts });
+        p.context.__agyToolkitReceive(req.id, { ok: true, ...baseAccounts });
       } else if (req.method === 'accounts.syncActive') {
         if (failSyncActive) {
-          p.context.__agyPowertoolsReceive(req.id, { error: 'syncActive timeout' });
+          p.context.__agyToolkitReceive(req.id, { error: 'syncActive timeout' });
         } else {
-          p.context.__agyPowertoolsReceive(req.id, { ...baseAccounts });
+          p.context.__agyToolkitReceive(req.id, { ...baseAccounts });
         }
       } else if (req.method === 'dashboard') {
-        p.context.__agyPowertoolsReceive(req.id, { requests: [{ id: req.force ? 'fresh-dash' : 'normal-dash' }] });
+        p.context.__agyToolkitReceive(req.id, { requests: [{ id: req.force ? 'fresh-dash' : 'normal-dash' }] });
       } else {
-        p.context.__agyPowertoolsReceive(req.id, { ok: true, estimates: [] });
+        p.context.__agyToolkitReceive(req.id, { ok: true, estimates: [] });
       }
     });
   };
@@ -909,7 +909,7 @@ test('refreshAccount handles out-of-order concurrency, failure retry without 60s
   const refreshPromise = capturedEnv.refreshAccountQuotas('acct-1');
   await refreshPromise;
   // Fresh forced value (0.42) applied; groups sanitized (missing buckets survived, disabled filtered, untouched 100% description:'' stripped)
-  assert.equal(p.context.__agyPowertools.account.groups[1].buckets[0].remaining.value, 0.42);
+  assert.equal(p.context.__agyToolkit.account.groups[1].buckets[0].remaining.value, 0.42);
   const lastSync = calls.filter(c => c.method === 'accounts.syncActive').at(-1);
   assert.equal(lastSync.snapshot.groups.length, 2);
   assert.deepEqual(lastSync.snapshot.groups[0].buckets, []);
@@ -926,7 +926,7 @@ test('refreshAccount handles out-of-order concurrency, failure retry without 60s
     }
   });
   await new Promise(r => setTimeout(r, 20));
-  assert.equal(p.context.__agyPowertools.account.groups[1].buckets[0].remaining.value, 0.42);
+  assert.equal(p.context.__agyToolkit.account.groups[1].buckets[0].remaining.value, 0.42);
 
   // 2. 'live-current' also resolves as active refresh and passes accountId: '' to refreshLocalQuotas
   await capturedEnv.refreshAccountQuotas('live-current');
@@ -934,13 +934,13 @@ test('refreshAccount handles out-of-order concurrency, failure retry without 60s
 
   // 3. vaultReason is preserved across renameAccount and refreshAccountQuotas
   await capturedEnv.renameAccount('acct-1', 'Work');
-  assert.equal(p.context.__agyPowertools.accounts.vaultReason, 'Keyring unavailable in sandbox');
+  assert.equal(p.context.__agyToolkit.accounts.vaultReason, 'Keyring unavailable in sandbox');
 
   // 4. Failed retrieveUserQuotaSummary propagates error without locking out immediate retry, and syncActive error rejects refreshAccountQuotas
   quotaMode = 'fail-once';
   await assert.rejects(() => capturedEnv.refreshAccountQuotas('acct-1'), /network blip/);
   await capturedEnv.refreshAccountQuotas('acct-1');
-  assert.equal(p.context.__agyPowertools.account.groups[0].buckets[0].remaining.value, 0.66);
+  assert.equal(p.context.__agyToolkit.account.groups[0].buckets[0].remaining.value, 0.66);
 
   failSyncActive = true;
   await assert.rejects(() => capturedEnv.refreshAccountQuotas('acct-1'), /syncActive timeout/);
@@ -950,13 +950,13 @@ test('refreshAccount handles out-of-order concurrency, failure retry without 60s
   const passiveDash = capturedEnv.loadDashboard(false);
   const forcedDash = capturedEnv.loadDashboard(true);
   await forcedDash;
-  assert.equal(p.context.__agyPowertools.dashboard.requests[0].id, 'fresh-dash');
+  assert.equal(p.context.__agyToolkit.dashboard.requests[0].id, 'fresh-dash');
   pendingDashboard();
   await passiveDash;
-  assert.equal(p.context.__agyPowertools.dashboard.requests[0].id, 'fresh-dash');
+  assert.equal(p.context.__agyToolkit.dashboard.requests[0].id, 'fresh-dash');
   assert.ok(quotaCalls.some(c => c.forceRefresh === true));
 
-  p.context.__agyPowertools.dispose();
+  p.context.__agyToolkit.dispose();
 });
 
 test('refresh loop triggers forced quota refresh when a conversation turn finishes', async () => {
@@ -978,12 +978,12 @@ test('refresh loop triggers forced quota refresh when a conversation turn finish
       return Promise.resolve({ response: { groups: [] } });
     }
   });
-  p.context.__agyPowertoolsHost = raw => {
+  p.context.__agyToolkitHost = raw => {
     const req = JSON.parse(raw);
     queueMicrotask(() => {
-      if (req.method === 'settings.get') p.context.__agyPowertoolsReceive(req.id, { enabled: true });
-      else if (req.method === 'state') p.context.__agyPowertoolsReceive(req.id, { conversationId: 'conv-turn', turns: [], requests: [] });
-      else p.context.__agyPowertoolsReceive(req.id, { ok: true });
+      if (req.method === 'settings.get') p.context.__agyToolkitReceive(req.id, { enabled: true });
+      else if (req.method === 'state') p.context.__agyToolkitReceive(req.id, { conversationId: 'conv-turn', turns: [], requests: [] });
+      else p.context.__agyToolkitReceive(req.id, { ok: true });
     });
   };
   p.context.__agyInitialSettings = { enabled: true };
@@ -1007,7 +1007,7 @@ test('refresh loop triggers forced quota refresh when a conversation turn finish
   assert.equal(quotaCalls.length, 3);
   assert.equal(quotaCalls[2].forceRefresh, true);
 
-  p.context.__agyPowertools.dispose();
+  p.context.__agyToolkit.dispose();
 });
 
 test('userBubbleStrength updates CSS variables and readable foreground contrast, and worked-for merges split/sibling triggers without duplicates or middle dots', async () => {
@@ -1023,7 +1023,7 @@ test('userBubbleStrength updates CSS variables and readable foreground contrast,
   p.context.ReactDOM = {
     createRoot: mount => ({
       render(el) {
-        if (mount.dataset?.agyPowertoolsRoot === 'completion') renderedCompletions.push(el);
+        if (mount.dataset?.agyToolkitRoot === 'completion') renderedCompletions.push(el);
       },
       unmount() {}
     })
@@ -1062,22 +1062,22 @@ test('userBubbleStrength updates CSS variables and readable foreground contrast,
   p.context.__agyNativeAdapter.installPage = () => true;
   p.context.__agyNativeAdapter.onEditChange = () => () => {};
   p.context.__agyNativeAdapter.fiber = () => ({ memoizedProps: { container: { steps: [{ step: { case: 'userInput' }, metadata: { index: 0 } }] } }, return: null });
-  p.context.__agyPowertoolsHost = raw => {
+  p.context.__agyToolkitHost = raw => {
     const req = JSON.parse(raw);
     queueMicrotask(() => {
       if (req.method === 'settings.get') {
-        p.context.__agyPowertoolsReceive(req.id, {
+        p.context.__agyToolkitReceive(req.id, {
           enabled: true, timing: true, userBubbleTint: true,
           userBubblePreset: 'custom', userBubbleColor: '#173E76', userBubbleStrength: 100, language: 'zh-CN'
         });
       } else if (req.method === 'state') {
-        p.context.__agyPowertoolsReceive(req.id, {
+        p.context.__agyToolkitReceive(req.id, {
           conversationId: 'conv-worked',
           turns: [{ turnNumber: 1, stepIndexStart: 0, stepIndexEnd: 5, status: 'complete', completedAtIso: '2026-11-24T00:00:00Z', durationMs: 508000, toolCalls: [] }],
           requests: []
         });
       } else {
-        p.context.__agyPowertoolsReceive(req.id, { ok: true });
+        p.context.__agyToolkitReceive(req.id, { ok: true });
       }
     });
   };
@@ -1118,7 +1118,7 @@ test('userBubbleStrength updates CSS variables and readable foreground contrast,
   assert.ok(panelsSrc.includes('width:72px;height:21px;padding:0 6px;border-radius:6px;font-size:11px;white-space:nowrap'));
 
   // Dispose restores both split worked-for spans and clears bubble CSS vars
-  p.context.__agyPowertools.dispose();
+  p.context.__agyToolkit.dispose();
   assert.equal(mainSpan.textContent, 'Worked for 8m 28s');
   assert.equal(updSpan.textContent, '\u00b7 4 updates');
   assert.equal(attrs.has('data-tooltip-id'), false);
@@ -1167,35 +1167,35 @@ test('titlebarQuickPanel mounts left of titlebar-more-actions, falls back to ove
 
   const primary = makeTitlebarEnv({ more: true, overview: true, aux: true });
   let currentSettings = { enabled: true, titlebarQuickPanel: true };
-  primary.p.context.__agyPowertoolsHost = raw => {
+  primary.p.context.__agyToolkitHost = raw => {
     const req = JSON.parse(raw);
     queueMicrotask(() => {
       if (req.method === 'settings.set') {
         currentSettings = { ...currentSettings, ...req.settings };
-        primary.p.context.__agyPowertoolsReceive(req.id, currentSettings);
+        primary.p.context.__agyToolkitReceive(req.id, currentSettings);
       } else if (req.method === 'settings.get') {
-        primary.p.context.__agyPowertoolsReceive(req.id, currentSettings);
+        primary.p.context.__agyToolkitReceive(req.id, currentSettings);
       } else {
-        primary.p.context.__agyPowertoolsReceive(req.id, {});
+        primary.p.context.__agyToolkitReceive(req.id, {});
       }
     });
   };
   primary.p.context.__agyInitialSettings = { enabled: true, titlebarQuickPanel: true };
   vm.runInContext(source, primary.p.context);
   assert.equal(primary.mounts.length, 1);
-  assert.equal(primary.mounts[0].node.dataset.agyPowertoolsRoot, 'titlebar-quick');
+  assert.equal(primary.mounts[0].node.dataset.agyToolkitRoot, 'titlebar-quick');
   assert.equal(primary.mounts[0].before, primary.anchors.more);
 
   await primary.getEnv().change({ titlebarQuickPanel: false });
   assert.equal(primary.getUnmounted(), 1);
-  primary.p.context.__agyPowertools.dispose();
+  primary.p.context.__agyToolkit.dispose();
 
   const fallback = makeTitlebarEnv({ more: false, overview: false, aux: true });
   fallback.p.context.__agyInitialSettings = { enabled: true, titlebarQuickPanel: true };
   vm.runInContext(source, fallback.p.context);
   assert.equal(fallback.mounts.length, 1);
   assert.equal(fallback.mounts[0].before, fallback.anchors.aux);
-  fallback.p.context.__agyPowertools.dispose();
+  fallback.p.context.__agyToolkit.dispose();
 });
 
 test('composerWorkingBeam cross-fades with ComposerQuotaHalo when active and stays idle/unmounted cleanly', async () => {
@@ -1236,9 +1236,9 @@ test('composerWorkingBeam cross-fades with ComposerQuotaHalo when active and sta
     createRoot(mount) {
       return {
         render(tree) {
-          if (mount.dataset?.agyPowertoolsRoot === 'quota-halo') renderedTrees.push(tree);
+          if (mount.dataset?.agyToolkitRoot === 'quota-halo') renderedTrees.push(tree);
         },
-        unmount() { if (mount.dataset?.agyPowertoolsRoot === 'quota-halo') unmounted++; }
+        unmount() { if (mount.dataset?.agyToolkitRoot === 'quota-halo') unmounted++; }
       };
     }
   };
@@ -1252,16 +1252,16 @@ test('composerWorkingBeam cross-fades with ComposerQuotaHalo when active and sta
     })
   });
   let currentSettings = { enabled: true, composerQuotaHalo: true, composerWorkingBeam: true, composerWorkingBeamPalette: 'aurora' };
-  p.context.__agyPowertoolsHost = raw => {
+  p.context.__agyToolkitHost = raw => {
     const req = JSON.parse(raw);
     queueMicrotask(() => {
       if (req.method === 'settings.set') {
         currentSettings = { ...currentSettings, ...req.settings };
-        p.context.__agyPowertoolsReceive(req.id, currentSettings);
+        p.context.__agyToolkitReceive(req.id, currentSettings);
       } else if (req.method === 'settings.get') {
-        p.context.__agyPowertoolsReceive(req.id, currentSettings);
+        p.context.__agyToolkitReceive(req.id, currentSettings);
       } else {
-        p.context.__agyPowertoolsReceive(req.id, {});
+        p.context.__agyToolkitReceive(req.id, {});
       }
     });
   };
@@ -1345,7 +1345,7 @@ test('composerWorkingBeam cross-fades with ComposerQuotaHalo when active and sta
   assert.equal(findById(renderNode(renderedTrees.at(-1)), 'agy-composer-working-beam').props['data-speed'], '175');
   assert.match(source, /\.agy-beam-fallback-arc\{animation:agy-beam-dash calc\(2\.8s \/ var\(--agy-beam-speed,1\)\) linear infinite\}/);
 
-  p.context.__agyPowertools.dispose();
+  p.context.__agyToolkit.dispose();
   assert.ok(unmounted >= 1);
 });
 
@@ -1357,10 +1357,10 @@ test('SSH command paste observes setting changes without reinstalling its listen
   p.context.__agyNativeAdapter.installPage = () => true;
   p.context.__agyPanels = env => { change = env.change; return { Page: () => null, Sidebar: () => null, dispose() {} }; };
   p.context.installSshCommandPaste = (_document, options) => { enabled = options.enabled; installs++; };
-  p.context.__agyPowertoolsHost = raw => {
+  p.context.__agyToolkitHost = raw => {
     const { id, method, settings: patch } = JSON.parse(raw);
     if (method === 'settings.set') Object.assign(settings, patch);
-    queueMicrotask(() => p.context.__agyPowertoolsReceive?.(id, { ...settings }));
+    queueMicrotask(() => p.context.__agyToolkitReceive?.(id, { ...settings }));
   };
   vm.runInContext(source, p.context);
   await new Promise(resolve => setImmediate(resolve));
@@ -1370,7 +1370,7 @@ test('SSH command paste observes setting changes without reinstalling its listen
   await change({ sshCommandPaste: true });
   assert.equal(enabled(), true);
   assert.equal(installs, 1);
-  p.context.__agyPowertools.dispose();
+  p.context.__agyToolkit.dispose();
 });
 
 test('sidebar folder drop observes setting changes, checks local Electron support, excludes SSH windows, and initializes global toast via sidebar', async () => {
@@ -1387,10 +1387,10 @@ test('sidebar folder drop observes setting changes, checks local Electron suppor
   };
   p.context.__agyPanels = env => { change = env.change; return { Page: () => null, Sidebar: () => null, dispose() {} }; };
   p.context.installSidebarFolderDrop = (_document, opts) => { dropOpts = opts; installs++; };
-  p.context.__agyPowertoolsHost = raw => {
+  p.context.__agyToolkitHost = raw => {
     const { id, method, settings: patch } = JSON.parse(raw);
     if (method === 'settings.set') Object.assign(settings, patch);
-    queueMicrotask(() => p.context.__agyPowertoolsReceive?.(id, { ...settings }));
+    queueMicrotask(() => p.context.__agyToolkitReceive?.(id, { ...settings }));
   };
   vm.runInContext(source, p.context);
   await new Promise(resolve => setImmediate(resolve));
@@ -1416,7 +1416,7 @@ test('sidebar folder drop observes setting changes, checks local Electron suppor
   assert.equal(dropOpts.isSupported(), true);
   delete p.context.electronNative;
   assert.equal(dropOpts.isSupported(), false);
-  p.context.__agyPowertools.dispose();
+  p.context.__agyToolkit.dispose();
 
   // Verify SidebarEntry initializes global toast even without a mounted conversation composer
   const pToast = page(true);
@@ -1446,7 +1446,7 @@ test('sidebar folder drop observes setting changes, checks local Electron suppor
   vm.runInContext(source, pToast.context);
   sidebarDropOpts.notify({ title: 'Project created', message: 'demo' });
   assert.deepEqual(toasts, [{ title: 'Project created', message: 'demo' }]);
-  pToast.context.__agyPowertools.dispose();
+  pToast.context.__agyToolkit.dispose();
 });
 
 test('long-conversation mount skips redundant document style writes, skips unchanged root renders, and defers during IME/touch', async () => {
@@ -1473,12 +1473,12 @@ test('long-conversation mount skips redundant document style writes, skips uncha
   p.context.setTimeout = (fn, delay) => { const entry = { fn, delay, cleared: false }; timers.push(entry); return entry; };
   p.context.clearTimeout = entry => { if (entry) entry.cleared = true; };
   p.context.__agyInitialSettings = { enabled: true, userBubbleTint: true, userBubblePreset: 'ocean', userBubbleStrength: 40, messageEdit: true };
-  p.context.__agyPowertoolsHost = raw => {
+  p.context.__agyToolkitHost = raw => {
     const req = JSON.parse(raw);
     queueMicrotask(() => {
-      if (req.method === 'settings.get') p.context.__agyPowertoolsReceive(req.id, p.context.__agyInitialSettings);
-      else if (req.method === 'state') p.context.__agyPowertoolsReceive(req.id, { conversationId: 'conv-perf-1', turns: [{ turnNumber: 1, status: 'complete' }], contextWindow: {} });
-      else p.context.__agyPowertoolsReceive(req.id, {});
+      if (req.method === 'settings.get') p.context.__agyToolkitReceive(req.id, p.context.__agyInitialSettings);
+      else if (req.method === 'state') p.context.__agyToolkitReceive(req.id, { conversationId: 'conv-perf-1', turns: [{ turnNumber: 1, status: 'complete' }], contextWindow: {} });
+      else p.context.__agyToolkitReceive(req.id, {});
     });
   };
   vm.runInContext(source, p.context);
@@ -1509,7 +1509,7 @@ test('long-conversation mount skips redundant document style writes, skips uncha
   lastTimer.fn();
   assert.equal(styleWrites, writesAfterBoot);
   assert.equal(renderCount, rendersAfterBoot);
-  p.context.__agyPowertools.dispose();
+  p.context.__agyToolkit.dispose();
 });
 
 test('loadDashboard returns local dashboard immediately without blocking on slow remote quota RPC', async () => {
@@ -1525,13 +1525,13 @@ test('loadDashboard returns local dashboard immediately without blocking on slow
     return { Page: () => null, Sidebar: () => null, dispose() {} };
   };
   p.context.__agyInitialSettings = { enabled: true };
-  p.context.__agyPowertoolsHost = raw => {
+  p.context.__agyToolkitHost = raw => {
     const req = JSON.parse(raw);
     queueMicrotask(() => {
       if (req.method === 'dashboard') {
-        p.context.__agyPowertoolsReceive(req.id, { requests: [{ id: 'local-fast-1' }], errors: [] });
+        p.context.__agyToolkitReceive(req.id, { requests: [{ id: 'local-fast-1' }], errors: [] });
       } else {
-        p.context.__agyPowertoolsReceive(req.id, req.method === 'settings.get' ? { enabled: true } : {});
+        p.context.__agyToolkitReceive(req.id, req.method === 'settings.get' ? { enabled: true } : {});
       }
     });
   };
@@ -1539,9 +1539,9 @@ test('loadDashboard returns local dashboard immediately without blocking on slow
   await new Promise(r => setImmediate(r));
   const data = await capturedEnv.loadDashboard(true);
   assert.equal(data.requests[0].id, 'local-fast-1');
-  assert.equal(p.context.__agyPowertools.dashboard.requests[0].id, 'local-fast-1');
+  assert.equal(p.context.__agyToolkit.dashboard.requests[0].id, 'local-fast-1');
   resolveQuota?.({ response: { groups: [] } });
-  p.context.__agyPowertools.dispose();
+  p.context.__agyToolkit.dispose();
 });
 
 test('theme-adaptive delegated tooltip lazily mounts, adapts to light/dark CSS, clamps viewport, and cleans up on dispose', () => {
@@ -1679,7 +1679,7 @@ test('theme-adaptive delegated tooltip lazily mounts, adapts to light/dark CSS, 
   fire('pointerdown', { target: trailNode });
   assert.equal(pop.dataset.open, 'false');
 
-  ctx.__agyPowertools.dispose();
+  ctx.__agyToolkit.dispose();
   assert.equal(pop.isConnected, false);
 });
 
@@ -1818,7 +1818,7 @@ test('chat image right-click opens MediaContextMenu with attach, copy, and save 
   assert.match(attached[0].name, /\.jpg$/);
   assert.equal(attached[0].base64, '/9j/4AAAAAAAAAAA');
 
-  ctx.__agyPowertools.dispose();
+  ctx.__agyToolkit.dispose();
 });
 
 
@@ -1871,7 +1871,7 @@ test('response toolbar Copy button overrides clipboard with only the final respo
   await clipboard.writeText('Normal copy text');
   assert.deepEqual(copiedValues, ['Final clean answer only.', 'Normal copy text']);
 
-  ctx.__agyPowertools.dispose();
+  ctx.__agyToolkit.dispose();
   assert.equal(Object.prototype.hasOwnProperty.call(clipboard, 'writeText'), false);
 });
 
@@ -1938,19 +1938,19 @@ test('auto-switch waits for background running tabs and interactive banner suppo
       setEnabled() {}, setStageUpdates() {}, setEfficientIO() {}, setContextLimit() {}, setSidebarProjectLimit() {},
       dispose() {}
     },
-    __agyPowertoolsHost: raw => {
+    __agyToolkitHost: raw => {
       const msg = JSON.parse(raw);
-      if (msg.method === 'settings.get') ctx.__agyPowertoolsReceive(msg.id, { enabled: true, multiAccount: true, autoSwitchAccount: true });
+      if (msg.method === 'settings.get') ctx.__agyToolkitReceive(msg.id, { enabled: true, multiAccount: true, autoSwitchAccount: true });
       else if (msg.method === 'accounts.list' || msg.method === 'accounts.syncActive') {
-        ctx.__agyPowertoolsReceive(msg.id, { activeId: 'acct-a', accounts: [{ id: 'acct-a', email: 'a@example.com' }, candA, candB] });
+        ctx.__agyToolkitReceive(msg.id, { activeId: 'acct-a', accounts: [{ id: 'acct-a', email: 'a@example.com' }, candA, candB] });
       } else if (msg.method === 'accounts.autoSwitchCandidate') {
         assert.equal(msg.activeModel, 'Claude Opus 5.5');
-        ctx.__agyPowertoolsReceive(msg.id, { candidate: candA, candidates: [candA, candB], cooldownRemainingMs: 0 });
+        ctx.__agyToolkitReceive(msg.id, { candidate: candA, candidates: [candA, candB], cooldownRemainingMs: 0 });
       } else if (msg.method === 'accounts.switch') {
         switchedCalls.push(msg);
-        ctx.__agyPowertoolsReceive(msg.id, { ok: true, relaunching: true });
+        ctx.__agyToolkitReceive(msg.id, { ok: true, relaunching: true });
       } else {
-        ctx.__agyPowertoolsReceive(msg.id, {});
+        ctx.__agyToolkitReceive(msg.id, {});
       }
     },
     MutationObserver: class { observe() {} disconnect() {} },
@@ -2020,7 +2020,7 @@ test('auto-switch waits for background running tabs and interactive banner suppo
   assert.equal(switchedCalls.length, 1);
   assert.equal(switchedCalls[0].accountId, 'acct-c');
 
-  ctx.__agyPowertools.dispose();
+  ctx.__agyToolkit.dispose();
 });
 
 test('native-ui auto-switch resets switchingInProgress when relaunching is false without manualRestartRequired and preserves depletedGroupKey on deferral', async () => {
@@ -2088,21 +2088,21 @@ test('native-ui auto-switch resets switchingInProgress when relaunching is false
       setEnabled() {}, setStageUpdates() {}, setEfficientIO() {}, setContextLimit() {}, setSidebarProjectLimit() {},
       dispose() {}
     },
-    __agyPowertoolsHost: raw => {
+    __agyToolkitHost: raw => {
       const msg = JSON.parse(raw);
-      if (msg.method === 'settings.get') ctx.__agyPowertoolsReceive(msg.id, { enabled: true, multiAccount: true, autoSwitchAccount: true });
+      if (msg.method === 'settings.get') ctx.__agyToolkitReceive(msg.id, { enabled: true, multiAccount: true, autoSwitchAccount: true });
       else if (msg.method === 'accounts.list' || msg.method === 'accounts.syncActive') {
-        ctx.__agyPowertoolsReceive(msg.id, { activeId: 'acct-a', accounts: [{ id: 'acct-a', email: 'a@example.com' }, candA] });
+        ctx.__agyToolkitReceive(msg.id, { activeId: 'acct-a', accounts: [{ id: 'acct-a', email: 'a@example.com' }, candA] });
       } else if (msg.method === 'accounts.autoSwitchCandidate') {
         candidateGroupKeys.push(msg.depletedGroupKey);
-        ctx.__agyPowertoolsReceive(msg.id, { candidate: candA, candidates: [candA], cooldownRemainingMs: 0 });
+        ctx.__agyToolkitReceive(msg.id, { candidate: candA, candidates: [candA], cooldownRemainingMs: 0 });
       } else if (msg.method === 'accounts.switch') {
         switchedCalls.push(msg);
-        ctx.__agyPowertoolsReceive(msg.id, switchReply);
+        ctx.__agyToolkitReceive(msg.id, switchReply);
       } else if (msg.method === 'accounts.refreshLocalQuotas') {
-        ctx.__agyPowertoolsReceive(msg.id, { ok: true, activeId: 'acct-a', accounts: [{ id: 'acct-a', email: 'a@example.com' }, candA] });
+        ctx.__agyToolkitReceive(msg.id, { ok: true, activeId: 'acct-a', accounts: [{ id: 'acct-a', email: 'a@example.com' }, candA] });
       } else {
-        ctx.__agyPowertoolsReceive(msg.id, {});
+        ctx.__agyToolkitReceive(msg.id, {});
       }
     },
     MutationObserver: class { observe() {} disconnect() {} },
@@ -2154,7 +2154,7 @@ test('native-ui auto-switch resets switchingInProgress when relaunching is false
   const postRefresh = await capturedEnv.refreshAccountQuotas();
   assert.equal(postRefresh.ok, true);
   assert.notEqual(postRefresh.skipped, true);
-  ctx.__agyPowertools.dispose();
+  ctx.__agyToolkit.dispose();
 });
 
 test('long-conversation polling skips ring re-renders, completed response fiber walks, and unchanged refresh mounts (Issue #51)', async () => {
@@ -2203,8 +2203,8 @@ test('long-conversation polling skips ring re-renders, completed response fiber 
     createRoot(mount) {
       return {
         render(tree) {
-          if (mount.dataset?.agyPowertoolsRoot === 'turn-meta') footers.push(tree.type(tree.props).props['data-pt-tip']);
-          if (mount.dataset?.agyPowertoolsRoot === 'ring') ringRenders++; },
+          if (mount.dataset?.agyToolkitRoot === 'turn-meta') footers.push(tree.type(tree.props).props['data-pt-tip']);
+          if (mount.dataset?.agyToolkitRoot === 'ring') ringRenders++; },
         unmount() {}
       };
     }
@@ -2230,12 +2230,12 @@ test('long-conversation polling skips ring re-renders, completed response fiber 
     errors: [],
     settings: { turnMeta: footerEnabled, enabled: true, contextRing: true, speedStats: true, timing: true, responseBranch: true, language: 'zh-CN' }
   });
-  p.context.__agyPowertoolsHost = raw => {
+  p.context.__agyToolkitHost = raw => {
     const req = JSON.parse(raw);
     queueMicrotask(() => {
-      if (req.method === 'settings.get') p.context.__agyPowertoolsReceive(req.id, { enabled: true, contextRing: true, speedStats: true, timing: true, responseBranch: true, language: 'zh-CN' });
-      else if (req.method === 'state') { stateRequests++; p.context.__agyPowertoolsReceive(req.id, makeStateReply()); }
-      else p.context.__agyPowertoolsReceive(req.id, { ok: true });
+      if (req.method === 'settings.get') p.context.__agyToolkitReceive(req.id, { enabled: true, contextRing: true, speedStats: true, timing: true, responseBranch: true, language: 'zh-CN' });
+      else if (req.method === 'state') { stateRequests++; p.context.__agyToolkitReceive(req.id, makeStateReply()); }
+      else p.context.__agyToolkitReceive(req.id, { ok: true });
     });
   };
   p.context.__agyInitialSettings = { enabled: true, contextRing: true, speedStats: true, timing: true, responseBranch: true, language: 'zh-CN' };
@@ -2278,7 +2278,7 @@ test('long-conversation polling skips ring re-renders, completed response fiber 
     mainPoll.fn();
     await new Promise(r => setTimeout(r, 20));
   };
-  const footerMount = () => actionRow.children.filter(n => n.isConnected && n.dataset.agyPowertoolsRoot === 'turn-meta');
+  const footerMount = () => actionRow.children.filter(n => n.isConnected && n.dataset.agyToolkitRoot === 'turn-meta');
   turnCost = 0.0035;
   await poll();
   assert.match(footers.at(-1), /费用: \$0\.0035/);
@@ -2294,7 +2294,7 @@ test('long-conversation polling skips ring re-renders, completed response fiber 
   turnStatus = 'complete';
   await poll();
   assert.equal(footerMount().length, 1);
-  p.context.__agyPowertools.dispose();
+  p.context.__agyToolkit.dispose();
 });
 
 test('SSH remote window hides local AccountSwitcher, preserves native settings button, and skips accounts.syncActive (Issue #57)', async () => {
@@ -2308,7 +2308,7 @@ test('SSH remote window hides local AccountSwitcher, preserves native settings b
   p.context.ReactDOM = {
     createRoot(mount) {
       return {
-        render() { if (mount.dataset?.agyPowertoolsRoot === 'account-switcher') mountedSwitcher++; },
+        render() { if (mount.dataset?.agyToolkitRoot === 'account-switcher') mountedSwitcher++; },
         unmount() {}
       };
     }
@@ -2319,12 +2319,12 @@ test('SSH remote window hides local AccountSwitcher, preserves native settings b
   p.context.__agyNativeAdapter.service = () => ({
     retrieveUserQuotaSummary: async () => ({ response: { groups: [] } })
   });
-  p.context.__agyPowertoolsHost = raw => {
+  p.context.__agyToolkitHost = raw => {
     const req = JSON.parse(raw);
     calls.push(req.method);
     queueMicrotask(() => {
-      if (req.method === 'settings.get') p.context.__agyPowertoolsReceive(req.id, { enabled: true, multiAccount: true, accountSwitcher: true });
-      else p.context.__agyPowertoolsReceive(req.id, { ok: true, estimates: [] });
+      if (req.method === 'settings.get') p.context.__agyToolkitReceive(req.id, { enabled: true, multiAccount: true, accountSwitcher: true });
+      else p.context.__agyToolkitReceive(req.id, { ok: true, estimates: [] });
     });
   };
   p.context.__agyInitialSettings = { enabled: true, multiAccount: true, accountSwitcher: true };
@@ -2335,7 +2335,7 @@ test('SSH remote window hides local AccountSwitcher, preserves native settings b
   assert.equal(mountedSwitcher, 0);
   assert.equal(calls.includes('accounts.syncActive'), false);
   assert.equal(calls.includes('accounts.list'), false);
-  p.context.__agyPowertools.dispose();
+  p.context.__agyToolkit.dispose();
 });
 
 test('auto-check update banner shows one-click update/dismiss and optional autoInstallUpdates waits for idle same-major only (Issue #45)', async () => {
@@ -2345,7 +2345,7 @@ test('auto-check update banner shows one-click update/dismiss and optional autoI
   let remoteReply = {
     status: 'available',
     version: '2.98.0',
-    releaseUrl: 'https://github.com/WhiteBr1ck/agy-powertools/releases/tag/v2.98.0',
+    releaseUrl: 'https://github.com/WhiteBr1ck/agy-toolkit/releases/tag/v2.98.0',
     notes: '## 中文说明\n- **体验优化**：新增低频自动查更新与轻量提醒',
     canInstall: true,
     dismissedVersion: '',
@@ -2406,16 +2406,16 @@ test('auto-check update banner shows one-click update/dismiss and optional autoI
       setEnabled() {}, setStageUpdates() {}, setEfficientIO() {}, setContextLimit() {}, setSidebarProjectLimit() {},
       dispose() {}
     },
-    __agyPowertoolsHost: raw => {
+    __agyToolkitHost: raw => {
       const msg = JSON.parse(raw);
       calls.push(msg);
-      if (msg.method === 'settings.get') ctx.__agyPowertoolsReceive(msg.id, { ...settings });
-      else if (msg.method === 'settings.set') { Object.assign(settings, msg.settings); ctx.__agyPowertoolsReceive(msg.id, { ...settings }); }
-      else if (msg.method === 'update.autoCheck') ctx.__agyPowertoolsReceive(msg.id, { ...remoteReply });
-      else if (msg.method === 'update.dismiss') { remoteReply.dismissedVersion = msg.version; ctx.__agyPowertoolsReceive(msg.id, { ...remoteReply }); }
-      else if (msg.method === 'update.install') ctx.__agyPowertoolsReceive(msg.id, { status: 'preparing', version: msg.version });
-      else if (msg.method === 'update.status') ctx.__agyPowertoolsReceive(msg.id, { status: 'completed', version: '2.98.0' });
-      else ctx.__agyPowertoolsReceive(msg.id, {});
+      if (msg.method === 'settings.get') ctx.__agyToolkitReceive(msg.id, { ...settings });
+      else if (msg.method === 'settings.set') { Object.assign(settings, msg.settings); ctx.__agyToolkitReceive(msg.id, { ...settings }); }
+      else if (msg.method === 'update.autoCheck') ctx.__agyToolkitReceive(msg.id, { ...remoteReply });
+      else if (msg.method === 'update.dismiss') { remoteReply.dismissedVersion = msg.version; ctx.__agyToolkitReceive(msg.id, { ...remoteReply }); }
+      else if (msg.method === 'update.install') ctx.__agyToolkitReceive(msg.id, { status: 'preparing', version: msg.version });
+      else if (msg.method === 'update.status') ctx.__agyToolkitReceive(msg.id, { status: 'completed', version: '2.98.0' });
+      else ctx.__agyToolkitReceive(msg.id, {});
     },
     MutationObserver: class { observe() {} disconnect() {} },
     setInterval: (fn, ms) => { const item = { fn, ms, cleared: false }; intervals.push(item); return intervals.length; },
@@ -2467,7 +2467,7 @@ test('auto-check update banner shows one-click update/dismiss and optional autoI
   await new Promise(r => setImmediate(r));
   assert.equal(calls.some(c => c.method === 'update.install' && c.version === '2.99.0'), true);
 
-  ctx.__agyPowertools.dispose();
+  ctx.__agyToolkit.dispose();
 });
 
 test('native-ui retries applyOptions after transient boot failure and re-applies adapter options on remote settingsChanged (Issue #66)', async () => {
@@ -2515,13 +2515,13 @@ test('native-ui retries applyOptions after transient boot failure and re-applies
       setSidebarProjectLimit(v) { applied.sidebarProjectLimit = v; },
       dispose() {}
     },
-    __agyPowertoolsHost: raw => {
+    __agyToolkitHost: raw => {
       const msg = JSON.parse(raw);
       if (msg.method === 'settings.get') {
         settingsGetCount++;
-        ctx.__agyPowertoolsReceive(msg.id, { ...remoteSettings });
+        ctx.__agyToolkitReceive(msg.id, { ...remoteSettings });
       } else if (msg.method === 'state') {
-        ctx.__agyPowertoolsReceive(msg.id, {
+        ctx.__agyToolkitReceive(msg.id, {
           conversationId: 'conv-ssh-66',
           turns: [],
           requests: [],
@@ -2532,7 +2532,7 @@ test('native-ui retries applyOptions after transient boot failure and re-applies
           settings: { ...remoteSettings }
         });
       } else {
-        ctx.__agyPowertoolsReceive(msg.id, {});
+        ctx.__agyToolkitReceive(msg.id, {});
       }
     },
     MutationObserver: class { observe() {} disconnect() {} },
@@ -2575,7 +2575,7 @@ test('native-ui retries applyOptions after transient boot failure and re-applies
   assert.equal(applied.contextLimit, 1000000);
   assert.equal(applied.sidebarProjectLimit, 3);
 
-  ctx.__agyPowertools.dispose();
+  ctx.__agyToolkit.dispose();
 });
 
 test('management Page keeps header and tabs sticky on scroll, toggles scrolled border, and resets scroll on tab switch', () => {
@@ -2859,7 +2859,7 @@ test('state polling passes knownRev and short-circuits unchanged replies, conver
   p.context.ReactDOM = {
     createRoot(mount) {
       return {
-        render() { if (mount.dataset?.agyPowertoolsRoot === 'outline') outlineRenders++; },
+        render() { if (mount.dataset?.agyToolkitRoot === 'outline') outlineRenders++; },
         unmount() {}
       };
     }
@@ -2882,21 +2882,21 @@ test('state polling passes knownRev and short-circuits unchanged replies, conver
   const resetReqs = [];
   let revA = 11;
   let serverSettings = { enabled: true, keepTurnOutline: true, language: 'zh-CN' };
-  p.context.__agyPowertoolsHost = raw => {
+  p.context.__agyToolkitHost = raw => {
     const req = JSON.parse(raw);
     queueMicrotask(() => {
-      if (req.method === 'settings.get') p.context.__agyPowertoolsReceive(req.id, serverSettings);
+      if (req.method === 'settings.get') p.context.__agyToolkitReceive(req.id, serverSettings);
       else if (req.method === 'settings.reset') {
         resetReqs.push(req);
         serverSettings = { enabled: true, keepTurnOutline: true, language: 'en' };
-        p.context.__agyPowertoolsReceive(req.id, serverSettings);
+        p.context.__agyToolkitReceive(req.id, serverSettings);
       }
       else if (req.method === 'state') {
         stateReqs.push(req);
         if (req.conversationId === 'conv-a' && req.knownRev === revA) {
-          p.context.__agyPowertoolsReceive(req.id, { unchanged: true, conversationId: 'conv-a', stateRev: revA });
+          p.context.__agyToolkitReceive(req.id, { unchanged: true, conversationId: 'conv-a', stateRev: revA });
         } else {
-          p.context.__agyPowertoolsReceive(req.id, {
+          p.context.__agyToolkitReceive(req.id, {
             conversationId: req.conversationId,
             stateRev: req.conversationId === 'conv-a' ? revA : 22,
             settings: serverSettings,
@@ -2907,7 +2907,7 @@ test('state polling passes knownRev and short-circuits unchanged replies, conver
           });
         }
       } else {
-        p.context.__agyPowertoolsReceive(req.id, {});
+        p.context.__agyToolkitReceive(req.id, {});
       }
     });
   };
@@ -2971,7 +2971,7 @@ test('state polling passes knownRev and short-circuits unchanged replies, conver
   if (mountDebounce && !mountDebounce.cleared) mountDebounce.fn();
   assert.equal(outlineRenders, rendersBeforeSwitch, 'native conversation-navigator appeared so fallback outline must stay unmounted');
 
-  p.context.__agyPowertools.dispose();
+  p.context.__agyToolkit.dispose();
 });
 
 test('composer popover buttons retain accessible names without hover tips', () => {
@@ -3023,7 +3023,7 @@ test('Issue #89: composer ring skips re-renders on popover-only changes while op
     createRoot(mount) {
       return {
         render(tree) {
-          if (mount.dataset?.agyPowertoolsRoot === 'ring') {
+          if (mount.dataset?.agyToolkitRoot === 'ring') {
             ringRenders++;
             lastRingEl = tree;
           }
@@ -3076,15 +3076,15 @@ test('Issue #89: composer ring skips re-renders on popover-only changes while op
     errors: []
   };
 
-  p.context.__agyPowertoolsHost = raw => {
+  p.context.__agyToolkitHost = raw => {
     const req = JSON.parse(raw);
     queueMicrotask(() => {
       if (req.method === 'settings.get') {
-        p.context.__agyPowertoolsReceive(req.id, { enabled: true, contextRing: true, speedStats: true, language: 'zh-CN' });
+        p.context.__agyToolkitReceive(req.id, { enabled: true, contextRing: true, speedStats: true, language: 'zh-CN' });
       } else if (req.method === 'state') {
-        p.context.__agyPowertoolsReceive(req.id, JSON.parse(JSON.stringify(serverState)));
+        p.context.__agyToolkitReceive(req.id, JSON.parse(JSON.stringify(serverState)));
       } else {
-        p.context.__agyPowertoolsReceive(req.id, { ok: true });
+        p.context.__agyToolkitReceive(req.id, { ok: true });
       }
     });
   };
@@ -3179,7 +3179,7 @@ test('Issue #89: composer ring skips re-renders on popover-only changes while op
   await poll();
   assert.equal(ringRenders, rendersBeforePopoverChanges + 3);
 
-  p.context.__agyPowertools.dispose();
+  p.context.__agyToolkit.dispose();
 });
 
 test('PR #92: update RPC methods use 18000 ms timeout alongside pricing.refresh', async () => {
@@ -3190,10 +3190,10 @@ test('PR #92: update RPC methods use 18000 ms timeout alongside pricing.refresh'
   let capturedEnv = null;
   p.context.__agyPanels = env => { capturedEnv = env; return { dispose() {} }; };
   p.context.__agyNativeAdapter.installPage = () => true;
-  p.context.__agyPowertoolsHost = raw => {
+  p.context.__agyToolkitHost = raw => {
     const req = JSON.parse(raw);
     if (!timeoutByMethod.has(req.method)) timeoutByMethod.set(req.method, pendingMs);
-    queueMicrotask(() => p.context.__agyPowertoolsReceive(req.id, { ok: true }));
+    queueMicrotask(() => p.context.__agyToolkitReceive(req.id, { ok: true }));
   };
   p.context.__agyInitialSettings = { enabled: true, language: 'zh-CN' };
   vm.runInContext(source, p.context);
@@ -3209,7 +3209,7 @@ test('PR #92: update RPC methods use 18000 ms timeout alongside pricing.refresh'
   assert.equal(timeoutByMethod.get('update.install'), 18000);
   assert.equal(timeoutByMethod.get('settings.export'), 10000);
 
-  p.context.__agyPowertools.dispose();
+  p.context.__agyToolkit.dispose();
 });
 
 test('Issue #88: exportSettings/importSettings handle downloads, size guards, cross-OS missing fonts, and Settings UI renders clean feedback without middle dots', async () => {
@@ -3235,13 +3235,13 @@ test('Issue #88: exportSettings/importSettings handle downloads, size guards, cr
   };
   const rpcCalls = [];
   let storedSettings = { enabled: true, compact: true, language: 'zh-CN', pricingMode: 'standard', customFont: '', customFontWeight: 0 };
-  p.context.__agyPowertoolsHost = raw => {
+  p.context.__agyToolkitHost = raw => {
     const req = JSON.parse(raw);
     rpcCalls.push(req);
     queueMicrotask(() => {
       if (req.method === 'settings.export') {
-        p.context.__agyPowertoolsReceive(req.id, {
-          format: 'agy-powertools-settings',
+        p.context.__agyToolkitReceive(req.id, {
+          format: 'agy-toolkit-settings',
           schemaVersion: 1,
           pluginVersion: '2.16.9',
           exportedAt: '2026-11-27T00:00:00.000Z',
@@ -3252,7 +3252,7 @@ test('Issue #88: exportSettings/importSettings handle downloads, size guards, cr
         const parsed = JSON.parse(req.payload);
         storedSettings = { ...storedSettings, ...parsed.settings };
         const importedKeys = Object.keys(parsed.settings || {});
-        p.context.__agyPowertoolsReceive(req.id, {
+        p.context.__agyToolkitReceive(req.id, {
           settings: { ...storedSettings },
           appliedCount: 4,
           importedKeys,
@@ -3261,11 +3261,11 @@ test('Issue #88: exportSettings/importSettings handle downloads, size guards, cr
         });
       } else if (req.method === 'settings.set') {
         storedSettings = { ...storedSettings, ...req.settings };
-        p.context.__agyPowertoolsReceive(req.id, { ...storedSettings });
+        p.context.__agyToolkitReceive(req.id, { ...storedSettings });
       } else if (req.method === 'i18n.pack') {
-        p.context.__agyPowertoolsReceive(req.id, { pack: null, custom: [] });
+        p.context.__agyToolkitReceive(req.id, { pack: null, custom: [] });
       } else {
-        p.context.__agyPowertoolsReceive(req.id, { ...storedSettings });
+        p.context.__agyToolkitReceive(req.id, { ...storedSettings });
       }
     });
   };
@@ -3275,11 +3275,11 @@ test('Issue #88: exportSettings/importSettings handle downloads, size guards, cr
   assert.equal(expRes.ok, true);
   assert.equal(expRes.strippedProxyAuth, true);
   assert.equal(downloads.length, 1);
-  assert.equal(downloads[0].download, 'agy-powertools-settings.json');
+  assert.equal(downloads[0].download, 'agy-toolkit-settings.json');
   assert.equal(downloads[0].href, 'blob:mock-settings-1');
   assert.ok(createdBlobText.endsWith('\n'));
   const exportedObj = JSON.parse(createdBlobText);
-  assert.equal(exportedObj.format, 'agy-powertools-settings');
+  assert.equal(exportedObj.format, 'agy-toolkit-settings');
   assert.equal(exportedObj.schemaVersion, 1);
   assert.equal('strippedProxyAuth' in exportedObj, false);
 
@@ -3287,7 +3287,7 @@ test('Issue #88: exportSettings/importSettings handle downloads, size guards, cr
   await assert.rejects(() => p.env.importSettings('a'.repeat(128 * 1024 + 1)), /128 KB/);
 
   const importPayload = JSON.stringify({
-    format: 'agy-powertools-settings',
+    format: 'agy-toolkit-settings',
     schemaVersion: 1,
     settings: { compact: false, language: 'en', pricingMode: 'promo', customFont: 'PingFang SC', customFontWeight: 500 }
   });
@@ -3304,7 +3304,7 @@ test('Issue #88: exportSettings/importSettings handle downloads, size guards, cr
   assert.equal(p.env.options().customFontWeight, 0);
   assert.equal(p.env.customFontError(), '');
   assert.ok(rpcCalls.some(c => c.method === 'settings.set' && c.settings?.customFont === '' && c.settings?.customFontWeight === 0));
-  p.context.__agyPowertools.dispose();
+  p.context.__agyToolkit.dispose();
 
   // Part B: native-panels Settings renders export/import controls and inline feedback without middle dots
   const panelsCode = readFileSync(new URL('../lib/native-panels.js', import.meta.url), 'utf8');
@@ -3439,10 +3439,10 @@ test('Issue #88: exportSettings/importSettings handle downloads, size guards, cr
   await importInput.props.onChange({
     target: {
       value: 'backup.json',
-      files: [{ size: 42, text: async () => '{"format":"agy-powertools-settings"}' }]
+      files: [{ size: 42, text: async () => '{"format":"agy-toolkit-settings"}' }]
     }
   });
-  assert.deepEqual(importPayloads, ['{"format":"agy-powertools-settings"}']);
+  assert.deepEqual(importPayloads, ['{"format":"agy-toolkit-settings"}']);
   tree = renderSettings();
   const importStatus = findByTestId(tree, 'agy-settings-transfer-status');
   assert.ok(importStatus);
@@ -3493,13 +3493,13 @@ test('partial import without customFont never invokes checkCustomFont or wipes e
   };
   let stored = { enabled: true, compact: true, language: 'zh-CN', customFont: 'Uninstalled Local Font', customFontWeight: 500 };
   const setCalls = [];
-  p.context.__agyPowertoolsHost = raw => {
+  p.context.__agyToolkitHost = raw => {
     const req = JSON.parse(raw);
     queueMicrotask(() => {
       if (req.method === 'settings.import') {
         const parsed = JSON.parse(req.payload);
         stored = { ...stored, ...parsed.settings };
-        p.context.__agyPowertoolsReceive(req.id, {
+        p.context.__agyToolkitReceive(req.id, {
           settings: { ...stored },
           appliedCount: Object.keys(parsed.settings).length,
           importedKeys: Object.keys(parsed.settings),
@@ -3509,11 +3509,11 @@ test('partial import without customFont never invokes checkCustomFont or wipes e
       } else if (req.method === 'settings.set') {
         setCalls.push(req.settings);
         stored = { ...stored, ...req.settings };
-        p.context.__agyPowertoolsReceive(req.id, { ...stored });
+        p.context.__agyToolkitReceive(req.id, { ...stored });
       } else if (req.method === 'settings.get') {
-        p.context.__agyPowertoolsReceive(req.id, { ...stored });
+        p.context.__agyToolkitReceive(req.id, { ...stored });
       } else {
-        p.context.__agyPowertoolsReceive(req.id, {});
+        p.context.__agyToolkitReceive(req.id, {});
       }
     });
   };
@@ -3521,7 +3521,7 @@ test('partial import without customFont never invokes checkCustomFont or wipes e
   canvasMeasures = 0;
 
   const res = await p.env.importSettings(JSON.stringify({
-    format: 'agy-powertools-settings',
+    format: 'agy-toolkit-settings',
     schemaVersion: 1,
     settings: { compact: false }
   }));
@@ -3535,7 +3535,7 @@ test('partial import without customFont never invokes checkCustomFont or wipes e
   assert.equal(p.env.options().compact, false);
   assert.equal(p.env.options().customFont, 'Uninstalled Local Font');
   assert.equal(p.env.options().customFontWeight, 500);
-  p.context.__agyPowertools.dispose();
+  p.context.__agyToolkit.dispose();
 });
 
 test('acceptSettings and refresh fetch i18n.pack when locale pack is missing even if language matches', async () => {
@@ -3550,24 +3550,24 @@ test('acceptSettings and refresh fetch i18n.pack when locale pack is missing eve
   const packRequests = [];
   let failPackOnce = true;
   let stored = { enabled: true, language: 'zh-CN' };
-  p.context.__agyPowertoolsHost = raw => {
+  p.context.__agyToolkitHost = raw => {
     const req = JSON.parse(raw);
     queueMicrotask(() => {
       if (req.method === 'settings.get') {
-        p.context.__agyPowertoolsReceive(req.id, { ...stored });
+        p.context.__agyToolkitReceive(req.id, { ...stored });
       } else if (req.method === 'settings.set') {
         stored = { ...stored, ...req.settings };
-        p.context.__agyPowertoolsReceive(req.id, { ...stored });
+        p.context.__agyToolkitReceive(req.id, { ...stored });
       } else if (req.method === 'i18n.pack') {
         packRequests.push(req.language);
         if (failPackOnce && req.language === 'ja') {
           failPackOnce = false;
-          p.context.__agyPowertoolsReceive(req.id, { error: 'transient pack failure' });
+          p.context.__agyToolkitReceive(req.id, { error: 'transient pack failure' });
           return;
         }
-        p.context.__agyPowertoolsReceive(req.id, { pack: getLocalePack(req.language), custom: [] });
+        p.context.__agyToolkitReceive(req.id, { pack: getLocalePack(req.language), custom: [] });
       } else if (req.method === 'state') {
-        p.context.__agyPowertoolsReceive(req.id, {
+        p.context.__agyToolkitReceive(req.id, {
           conversationId: 'conv-lang-race',
           stateRev: 2,
           settings: { ...stored },
@@ -3577,7 +3577,7 @@ test('acceptSettings and refresh fetch i18n.pack when locale pack is missing eve
           requests: []
         });
       } else {
-        p.context.__agyPowertoolsReceive(req.id, {});
+        p.context.__agyToolkitReceive(req.id, {});
       }
     });
   };
@@ -3604,7 +3604,7 @@ test('acceptSettings and refresh fetch i18n.pack when locale pack is missing eve
   assert.equal(env.options().language, 'fr');
   assert.equal(p.context.__agyLocalePack?.lang, 'fr');
 
-  p.context.__agyPowertools.dispose();
+  p.context.__agyToolkit.dispose();
 });
 
 test('import validation error codes localize across zh-TW, en, fr, and ja without raw Simplified Chinese leaks or middle dots', async () => {
@@ -3631,18 +3631,18 @@ test('import validation error codes localize across zh-TW, en, fr, and ja withou
     vm.runInContext(i18nSrc, p.context);
 
     let nextErrCode = 'invalid-format';
-    p.context.__agyPowertoolsHost = raw => {
+    p.context.__agyToolkitHost = raw => {
       const req = JSON.parse(raw);
       queueMicrotask(() => {
         if (req.method === 'settings.import') {
-          p.context.__agyPowertoolsReceive(req.id, {
+          p.context.__agyToolkitReceive(req.id, {
             error: '设置导入文件格式无效（原始简体）',
             errorCode: nextErrCode
           });
         } else if (req.method === 'i18n.pack') {
-          p.context.__agyPowertoolsReceive(req.id, { pack: getLocalePack(req.language), custom: [] });
+          p.context.__agyToolkitReceive(req.id, { pack: getLocalePack(req.language), custom: [] });
         } else {
-          p.context.__agyPowertoolsReceive(req.id, { enabled: true, language: lang });
+          p.context.__agyToolkitReceive(req.id, { enabled: true, language: lang });
         }
       });
     };
@@ -3667,7 +3667,7 @@ test('import validation error codes localize across zh-TW, en, fr, and ja withou
         assert.doesNotMatch(caught.message, simplifiedOnly, `${lang}/${code}: simplified glyph in "${caught.message}"`);
       }
     }
-    p.context.__agyPowertools.dispose();
+    p.context.__agyToolkit.dispose();
 
     // B. Test native-panels Settings renders localized error code in alert banner
     const states = [];
@@ -3815,13 +3815,13 @@ test('composerRingSig gates contextWindow and speedStats fields on their respect
   let curSettings = { enabled: true, contextRing: false, speedStats: true, language: 'en' };
   let curState = { conversationId: 'conv-sig', stateRev: 1, settings: curSettings, contextWindow: { usedPercent: 10, usedTokens: 1000, maxTokens: 10000 }, telemetry: { latestTps: 42 }, turns: [], requests: [] };
   p.context.__agyInitialSettings = { ...curSettings };
-  p.context.__agyPowertoolsHost = raw => {
+  p.context.__agyToolkitHost = raw => {
     const req = JSON.parse(raw);
     queueMicrotask(() => {
-      if (req.method === 'settings.get') p.context.__agyPowertoolsReceive(req.id, { ...curSettings });
-      else if (req.method === 'settings.set') { curSettings = { ...curSettings, ...req.settings }; p.context.__agyPowertoolsReceive(req.id, { ...curSettings }); }
-      else if (req.method === 'state') p.context.__agyPowertoolsReceive(req.id, { ...curState, settings: { ...curSettings } });
-      else p.context.__agyPowertoolsReceive(req.id, {});
+      if (req.method === 'settings.get') p.context.__agyToolkitReceive(req.id, { ...curSettings });
+      else if (req.method === 'settings.set') { curSettings = { ...curSettings, ...req.settings }; p.context.__agyToolkitReceive(req.id, { ...curSettings }); }
+      else if (req.method === 'state') p.context.__agyToolkitReceive(req.id, { ...curState, settings: { ...curSettings } });
+      else p.context.__agyToolkitReceive(req.id, {});
     });
   };
   vm.runInContext(source, p.context);
@@ -3843,7 +3843,7 @@ test('composerRingSig gates contextWindow and speedStats fields on their respect
   await env.refreshState();
   assert.equal(renderCount, afterToggle);
 
-  p.context.__agyPowertools.dispose();
+  p.context.__agyToolkit.dispose();
 });
 
 test('overview native title tooltips preserve original English key across language switches, restore and pause when disabled, and prune detached hosts', async () => {
@@ -3984,18 +3984,18 @@ test('overview native title tooltips preserve original English key across langua
       setEnabled() {}, setStageUpdates() {}, setEfficientIO() {}, setContextLimit() {}, setSidebarProjectLimit() {},
       dispose() {}
     },
-    __agyPowertoolsHost: raw => {
+    __agyToolkitHost: raw => {
       const req = JSON.parse(raw);
       queueMicrotask(() => {
         if (req.method === 'settings.get') {
-          ctx.__agyPowertoolsReceive(req.id, { ...stored });
+          ctx.__agyToolkitReceive(req.id, { ...stored });
         } else if (req.method === 'settings.set') {
           stored = { ...stored, ...req.settings };
-          ctx.__agyPowertoolsReceive(req.id, { ...stored });
+          ctx.__agyToolkitReceive(req.id, { ...stored });
         } else if (req.method === 'i18n.pack') {
-          ctx.__agyPowertoolsReceive(req.id, { pack: req.language === 'ja' ? jaPack : null, custom: [] });
+          ctx.__agyToolkitReceive(req.id, { pack: req.language === 'ja' ? jaPack : null, custom: [] });
         } else {
-          ctx.__agyPowertoolsReceive(req.id, {});
+          ctx.__agyToolkitReceive(req.id, {});
         }
       });
     },
@@ -4085,7 +4085,7 @@ test('overview native title tooltips preserve original English key across langua
   fire('focusin', { target: previewRow });
   assert.equal(pop.children[0].textContent, 'Preview');
 
-  ctx.__agyPowertools.dispose();
+  ctx.__agyToolkit.dispose();
   assert.equal(disabledRow.getAttribute('title'), 'Side Questions');
   assert.equal(disabledRow.hasAttribute('data-pt-tip'), false);
   assert.equal(foldersRow.getAttribute('title'), 'Folders');
@@ -4117,16 +4117,16 @@ test('accounts.syncActive switchMismatch surfaces a clear error toast without mi
   p.context.__agyPanels = value => { env = value; return { Sidebar: () => null, Page: () => null, dispose() {} }; };
 
   let lang = 'zh-CN';
-  p.context.__agyPowertoolsHost = raw => {
+  p.context.__agyToolkitHost = raw => {
     const req = JSON.parse(raw);
     queueMicrotask(() => {
       if (req.method === 'settings.get') {
-        p.context.__agyPowertoolsReceive(req.id, { enabled: true, multiAccount: true, language: lang });
+        p.context.__agyToolkitReceive(req.id, { enabled: true, multiAccount: true, language: lang });
       } else if (req.method === 'settings.set') {
         if (req.settings?.language) lang = req.settings.language;
-        p.context.__agyPowertoolsReceive(req.id, { enabled: true, multiAccount: true, language: lang });
+        p.context.__agyToolkitReceive(req.id, { enabled: true, multiAccount: true, language: lang });
       } else if (req.method === 'accounts.syncActive') {
-        p.context.__agyPowertoolsReceive(req.id, {
+        p.context.__agyToolkitReceive(req.id, {
           activeId: 'acct-old',
           accounts: [
             { id: 'acct-old', email: 'old@example.com', hasCredential: true },
@@ -4135,7 +4135,7 @@ test('accounts.syncActive switchMismatch surfaces a clear error toast without mi
           switchMismatch: { expectedEmail: 'target@example.com', actualEmail: 'old@example.com' }
         });
       } else {
-        p.context.__agyPowertoolsReceive(req.id, { ok: true });
+        p.context.__agyToolkitReceive(req.id, { ok: true });
       }
     });
   };
@@ -4158,7 +4158,7 @@ test('accounts.syncActive switchMismatch surfaces a clear error toast without mi
   assert.equal(enToast.message, 'Account switch failed: logged in as another account. Please re-login the target account.');
   assert.doesNotMatch(enToast.message, /[\u00b7\u2022\u2027\u30fb]/);
 
-  p.context.__agyPowertools.dispose();
+  p.context.__agyToolkit.dispose();
 });
 
 test('About panel surfaces update.install error message when request rejects (Issue #96)', async () => {
@@ -4210,9 +4210,9 @@ test('About panel surfaces update.install error message when request rejects (Is
     t: s => s,
     version: '2.16.10',
     defaults: { enabled: true, language: 'en' },
-    project: { name: 'Agy Powertools', githubUrl: 'https://github.com/whitzard0421/agy-powertools', subscriptionUrl: '' },
+    project: { name: 'Agy Toolkit', githubUrl: 'https://github.com/whitzard0421/agy-toolkit', subscriptionUrl: '' },
     options: () => ({ enabled: true, language: 'en' }),
-    updateNotice: () => ({ status: 'available', version: '2.16.11', canInstall: true, releaseUrl: 'https://github.com/whitzard0421/agy-powertools/releases/tag/v2.16.11' }),
+    updateNotice: () => ({ status: 'available', version: '2.16.11', canInstall: true, releaseUrl: 'https://github.com/whitzard0421/agy-toolkit/releases/tag/v2.16.11' }),
     updateInstallState: () => ({ status: 'idle' }),
     consumeExpandUpdateNotes: () => false,
     consumeScrollToAbout: () => false,
@@ -4355,7 +4355,7 @@ test('installThemeTooltips ignores non-focus-visible programmatic focusin/focuso
   assert.equal(pop.dataset.open, 'true');
   assert.equal(pop.children[0].textContent, 'Second subagent tooltip');
 
-  ctx.__agyPowertools.dispose();
+  ctx.__agyToolkit.dispose();
 });
 
 test('ContextDetails scopes subagent tooltip to name span only and SessionStatsDetails removes Cache observation while keeping Cache hit', async () => {
@@ -4388,7 +4388,7 @@ test('ContextDetails scopes subagent tooltip to name span only and SessionStatsD
     createRoot(mount) {
       return {
         render(tree) {
-          if (mount.dataset?.agyPowertoolsRoot === 'ring') lastRingEl = tree;
+          if (mount.dataset?.agyToolkitRoot === 'ring') lastRingEl = tree;
         },
         unmount() {}
       };
@@ -4454,20 +4454,20 @@ test('ContextDetails scopes subagent tooltip to name span only and SessionStatsD
   let stored = { enabled: true, contextRing: true, speedStats: true, subagentTelemetry: true, language: 'zh-CN' };
   let env = null;
   p.context.__agyPanels = value => { env = value; return { dispose() {} }; };
-  p.context.__agyPowertoolsHost = raw => {
+  p.context.__agyToolkitHost = raw => {
     const req = JSON.parse(raw);
     queueMicrotask(() => {
       if (req.method === 'settings.get') {
-        p.context.__agyPowertoolsReceive(req.id, { ...stored });
+        p.context.__agyToolkitReceive(req.id, { ...stored });
       } else if (req.method === 'settings.set') {
         stored = { ...stored, ...req.settings };
-        p.context.__agyPowertoolsReceive(req.id, { ...stored });
+        p.context.__agyToolkitReceive(req.id, { ...stored });
       } else if (req.method === 'state') {
-        p.context.__agyPowertoolsReceive(req.id, JSON.parse(JSON.stringify(mainState)));
+        p.context.__agyToolkitReceive(req.id, JSON.parse(JSON.stringify(mainState)));
       } else if (req.method === 'subagents.stats') {
-        p.context.__agyPowertoolsReceive(req.id, { items: { 'sub-1': subState } });
+        p.context.__agyToolkitReceive(req.id, { items: { 'sub-1': subState } });
       } else {
-        p.context.__agyPowertoolsReceive(req.id, { ok: true });
+        p.context.__agyToolkitReceive(req.id, { ok: true });
       }
     });
   };
@@ -4531,7 +4531,7 @@ test('ContextDetails scopes subagent tooltip to name span only and SessionStatsD
   assert.equal(statsTextEn.includes('Cache watch'), false);
   assert.ok(statsTextEn.includes('98%'));
 
-  p.context.__agyPowertools.dispose();
+  p.context.__agyToolkit.dispose();
 });
 
 test('PR #102: refreshAccount skips quota.observe on pendingSwitchIgnored/syncSkipped and surfaces toast on credentialMismatch.afterSwitch', async () => {
@@ -4575,16 +4575,16 @@ test('PR #102: refreshAccount skips quota.observe on pendingSwitchIgnored/syncSk
     capturedEnv = env;
     return { Page: () => null, Sidebar: () => null, dispose() {} };
   };
-  p.context.__agyPowertoolsHost = raw => {
+  p.context.__agyToolkitHost = raw => {
     const req = JSON.parse(raw);
     calls.push(req);
     queueMicrotask(() => {
       if (req.method === 'settings.get') {
-        p.context.__agyPowertoolsReceive(req.id, { enabled: true, multiAccount: true, autoSwitchAccount: true, language: 'zh-CN' });
+        p.context.__agyToolkitReceive(req.id, { enabled: true, multiAccount: true, autoSwitchAccount: true, language: 'zh-CN' });
       } else if (req.method === 'accounts.syncActive') {
-        p.context.__agyPowertoolsReceive(req.id, syncReply);
+        p.context.__agyToolkitReceive(req.id, syncReply);
       } else {
-        p.context.__agyPowertoolsReceive(req.id, { ok: true, activeId: 'acct-a', accounts: syncReply.accounts });
+        p.context.__agyToolkitReceive(req.id, { ok: true, activeId: 'acct-a', accounts: syncReply.accounts });
       }
     });
   };
@@ -4624,7 +4624,7 @@ test('PR #102: refreshAccount skips quota.observe on pendingSwitchIgnored/syncSk
   assert.ok(mismatchToast);
   assert.doesNotMatch(mismatchToast.message, /[\u00b7\u2022\u2027\u30fb]/);
 
-  p.context.__agyPowertools.dispose();
+  p.context.__agyToolkit.dispose();
 });
 
 test('PR #102 & macOS direct-launch RPCs: native-host guards quota attribution and wires launcher.mac* handlers', async () => {
@@ -4690,8 +4690,8 @@ test('PR #102 & macOS direct-launch RPCs: native-host guards quota attribution a
         async send(method, params) {
           if (method === 'Page.getFrameTree') return { frameTree: { frame: { id: 'frame' } } };
           if (method === 'Page.addScriptToEvaluateOnNewDocument') return { identifier: 'script' };
-          if (params?.expression?.startsWith('globalThis.__agyPowertoolsReceive?.(')) {
-            vm.runInNewContext(params.expression, { __agyPowertoolsReceive: (_id, data) => { lastReply = JSON.parse(JSON.stringify(data)); } });
+          if (params?.expression?.startsWith('globalThis.__agyToolkitReceive?.(')) {
+            vm.runInNewContext(params.expression, { __agyToolkitReceive: (_id, data) => { lastReply = JSON.parse(JSON.stringify(data)); } });
           }
           return { result: { value: false } };
         }
@@ -4701,7 +4701,7 @@ test('PR #102 & macOS direct-launch RPCs: native-host guards quota attribution a
     await receiveEvent({ method: 'Runtime.executionContextCreated', params: { context: { id: 7, origin, auxData: { isDefault: true, frameId: 'frame' } } } });
     const rpc = async (method, payload = {}) => {
       lastReply = null;
-      await receiveEvent({ method: 'Runtime.bindingCalled', params: { name: '__agyPowertoolsHost', executionContextId: 7, payload: JSON.stringify({ id: 1, method, ...payload }) } });
+      await receiveEvent({ method: 'Runtime.bindingCalled', params: { name: '__agyToolkitHost', executionContextId: 7, payload: JSON.stringify({ id: 1, method, ...payload }) } });
       return lastReply;
     };
 
@@ -4845,7 +4845,7 @@ test('Settings macDirectLauncher row renders only on macOS, toggles Create vs Re
       version: '2.16.11',
       platform,
       defaults: { enabled: true, language },
-      project: { name: 'Agy Powertools', githubUrl: '', subscriptionUrl: '' },
+      project: { name: 'Agy Toolkit', githubUrl: '', subscriptionUrl: '' },
       options: () => ({ enabled: true, language, macAutoRelaunch: true }),
       state: () => ({ contextWindow: { maxTokens: 1000000 } }),
       settingsError: () => '',
@@ -4856,12 +4856,12 @@ test('Settings macDirectLauncher row renders only on macOS, toggles Create vs Re
       createMacDirectLauncher: async () => {
         calls.push('create');
         if (createFail) throw new Error(createFail);
-        status = { supported: true, exists: true, cliCommand: 'node "$HOME/.gemini/config/plugins/agy-powertools/scripts/launch-macos.mjs"' };
+        status = { supported: true, exists: true, cliCommand: 'node "$HOME/.gemini/config/plugins/agy-toolkit/scripts/launch-macos.mjs"' };
         return status;
       },
       removeMacDirectLauncher: async () => {
         calls.push('remove');
-        status = { supported: true, exists: false, cliCommand: 'node "$HOME/.gemini/config/plugins/agy-powertools/scripts/launch-macos.mjs"' };
+        status = { supported: true, exists: false, cliCommand: 'node "$HOME/.gemini/config/plugins/agy-toolkit/scripts/launch-macos.mjs"' };
         return status;
       },
       revealMacDirectLauncher: async () => { calls.push('reveal'); return { ok: true, revealed: true }; },
@@ -4889,7 +4889,7 @@ test('Settings macDirectLauncher row renders only on macOS, toggles Create vs Re
   const mac = renderSettings({
     platform: 'darwin',
     language: 'zh-CN',
-    initialStatus: { supported: true, exists: false, cliCommand: 'node "$HOME/.gemini/config/plugins/agy-powertools/scripts/launch-macos.mjs"' },
+    initialStatus: { supported: true, exists: false, cliCommand: 'node "$HOME/.gemini/config/plugins/agy-toolkit/scripts/launch-macos.mjs"' },
     copiedOut: copied
   });
   let tree = mac.render();
@@ -4920,7 +4920,7 @@ test('Settings macDirectLauncher row renders only on macOS, toggles Create vs Re
   await revealBtn.props.onClick();
   await copyBtn.props.onClick();
   await new Promise(r => setImmediate(r));
-  assert.equal(copied.at(-1), 'node "$HOME/.gemini/config/plugins/agy-powertools/scripts/launch-macos.mjs"');
+  assert.equal(copied.at(-1), 'node "$HOME/.gemini/config/plugins/agy-toolkit/scripts/launch-macos.mjs"');
 
   await removeBtn.props.onClick();
   await new Promise(r => setImmediate(r));
@@ -4965,7 +4965,7 @@ test('duration carries >= 1h, tokens carry >= 1e9 to B and format zh 万/亿/萬
   p.context.ReactDOM = {
     createRoot(mount) {
       return {
-        render(el) { renderedByKind.set(mount.dataset.agyPowertoolsRoot, el); },
+        render(el) { renderedByKind.set(mount.dataset.agyToolkitRoot, el); },
         unmount() {}
       };
     }
@@ -5067,17 +5067,17 @@ test('duration carries >= 1h, tokens carry >= 1e9 to B and format zh 万/亿/萬
     errors: []
   };
 
-  p.context.__agyPowertoolsHost = raw => {
+  p.context.__agyToolkitHost = raw => {
     const req = JSON.parse(raw);
     queueMicrotask(() => {
-      if (req.method === 'settings.get') p.context.__agyPowertoolsReceive(req.id, { ...stored });
-      else if (req.method === 'settings.set') { stored = { ...stored, ...req.settings }; p.context.__agyPowertoolsReceive(req.id, { ...stored }); }
+      if (req.method === 'settings.get') p.context.__agyToolkitReceive(req.id, { ...stored });
+      else if (req.method === 'settings.set') { stored = { ...stored, ...req.settings }; p.context.__agyToolkitReceive(req.id, { ...stored }); }
       else if (req.method === 'state') {
         const reply = JSON.parse(JSON.stringify(sampleState));
         if (serverFxRate != null) reply.fxRate = serverFxRate;
-        p.context.__agyPowertoolsReceive(req.id, reply);
+        p.context.__agyToolkitReceive(req.id, reply);
       }
-      else p.context.__agyPowertoolsReceive(req.id, { ok: true });
+      else p.context.__agyToolkitReceive(req.id, { ok: true });
     });
   };
   p.context.__agyInitialSettings = { ...stored };
@@ -5127,7 +5127,7 @@ test('duration carries >= 1h, tokens carry >= 1e9 to B and format zh 万/亿/萬
   assert.doesNotMatch(`${ringText} ${metaText}`, /[\u00b7\u2022\u2027\u30fb]/);
 
   // 2b. Live FX broadcast (7.5) updates rendered CNY prices silently and instantaneously
-  p.context.__agyPowertoolsSetFxRate(7.5);
+  p.context.__agyToolkitSetFxRate(7.5);
   assert.equal(capturedEnv.fxRate(), 7.5);
   ringText = collectText(renderedByKind.get('ring'));
   metaText = collectText(renderedByKind.get('turn-meta'));
@@ -5157,7 +5157,7 @@ test('duration carries >= 1h, tokens carry >= 1e9 to B and format zh 万/亿/萬
   assert.match(ringText, /1\.18B/);
   assert.match(ringText, /\$10\.50/);
   assert.match(compText, /Worked for 21h 53m 18s/);
-  p.context.__agyPowertools.dispose();
+  p.context.__agyToolkit.dispose();
 });
 
 test('QuickPopover keeps full 940px width when space remains on the left and tracks anchor space across resizes', () => {
@@ -5474,7 +5474,7 @@ test('Issues #115/#116: muted & icon-only composer indicators (main + subagent),
   let ringRenderCount = 0;
   p.context.ReactDOM = {
     createRoot(mount) {
-      const kind = mount.dataset?.agyPowertoolsRoot;
+      const kind = mount.dataset?.agyToolkitRoot;
       rootMounts.set(kind, mount);
       return {
         render(tree) {
@@ -5528,14 +5528,14 @@ test('Issues #115/#116: muted & icon-only composer indicators (main + subagent),
   });
 
   p.context.__agyInitialSettings = { ...curSettings };
-  p.context.__agyPowertoolsHost = raw => {
+  p.context.__agyToolkitHost = raw => {
     const req = JSON.parse(raw);
     queueMicrotask(() => {
-      if (req.method === 'settings.get') p.context.__agyPowertoolsReceive(req.id, { ...curSettings });
-      else if (req.method === 'settings.set') { curSettings = { ...curSettings, ...req.settings }; p.context.__agyPowertoolsReceive(req.id, { ...curSettings }); }
-      else if (req.method === 'state') p.context.__agyPowertoolsReceive(req.id, makeState());
+      if (req.method === 'settings.get') p.context.__agyToolkitReceive(req.id, { ...curSettings });
+      else if (req.method === 'settings.set') { curSettings = { ...curSettings, ...req.settings }; p.context.__agyToolkitReceive(req.id, { ...curSettings }); }
+      else if (req.method === 'state') p.context.__agyToolkitReceive(req.id, makeState());
       else if (req.method === 'subagents.stats') {
-        p.context.__agyPowertoolsReceive(req.id, {
+        p.context.__agyToolkitReceive(req.id, {
           items: {
             'sub-115': {
               conversationId: 'sub-115',
@@ -5547,7 +5547,7 @@ test('Issues #115/#116: muted & icon-only composer indicators (main + subagent),
           }
         });
       } else {
-        p.context.__agyPowertoolsReceive(req.id, {});
+        p.context.__agyToolkitReceive(req.id, {});
       }
     });
   };
@@ -5678,7 +5678,7 @@ test('Issues #115/#116: muted & icon-only composer indicators (main + subagent),
 
   // Sidebar footer mounts only AccountSwitcher above settingsBtn (no sidebar quota strip) with zero insertBefore ping-pong
   assert.deepEqual(
-    sidebarFooter.children.map(c => c.dataset?.agyPowertoolsRoot || 'settings-btn'),
+    sidebarFooter.children.map(c => c.dataset?.agyToolkitRoot || 'settings-btn'),
     ['account-switcher', 'settings-btn']
   );
   const insertsBeforeStableRefresh = sidebarInsertCalls;
@@ -5787,11 +5787,11 @@ test('Issues #115/#116: muted & icon-only composer indicators (main + subagent),
   await env.change({ multiAccount: false });
   assert.equal(rootMounts.has('account-switcher'), false);
   assert.deepEqual(
-    sidebarFooter.children.filter(c => c.isConnected).map(c => c.dataset?.agyPowertoolsRoot || 'settings-btn'),
+    sidebarFooter.children.filter(c => c.isConnected).map(c => c.dataset?.agyToolkitRoot || 'settings-btn'),
     ['settings-btn']
   );
 
-  p.context.__agyPowertools.dispose();
+  p.context.__agyToolkit.dispose();
 });
 
 test('ComposerQuotaDetails straight progress bars cover 0%, 1%, partial, and 100% states with clean hierarchy', async () => {
@@ -5866,19 +5866,19 @@ test('ComposerQuotaDetails straight progress bars cover 0%, 1%, partial, and 100
   p.context.ReactDOM = {
     createRoot(mount) {
       return {
-        render(tree) { if (mount.dataset?.agyPowertoolsRoot === 'ring') ringTree = tree; },
+        render(tree) { if (mount.dataset?.agyToolkitRoot === 'ring') ringTree = tree; },
         unmount() {}
       };
     }
   };
   const settings = { enabled: true, language: 'zh-CN', composerQuota: true, composerQuotaWindow: 'auto', contextRing: false, speedStats: false };
   p.context.__agyInitialSettings = { ...settings };
-  p.context.__agyPowertoolsHost = raw => {
+  p.context.__agyToolkitHost = raw => {
     const req = JSON.parse(raw);
     queueMicrotask(() => {
-      if (req.method === 'settings.get') p.context.__agyPowertoolsReceive(req.id, { ...settings });
-      else if (req.method === 'state') p.context.__agyPowertoolsReceive(req.id, { conversationId: 'conv-md3-wavy', contextWindow: { usedPercent: 10, usedTokens: 1000, maxTokens: 10000, categories: [] }, telemetry: {}, turns: [], requests: [] });
-      else p.context.__agyPowertoolsReceive(req.id, {});
+      if (req.method === 'settings.get') p.context.__agyToolkitReceive(req.id, { ...settings });
+      else if (req.method === 'state') p.context.__agyToolkitReceive(req.id, { conversationId: 'conv-md3-wavy', contextWindow: { usedPercent: 10, usedTokens: 1000, maxTokens: 10000, categories: [] }, telemetry: {}, turns: [], requests: [] });
+      else p.context.__agyToolkitReceive(req.id, {});
     });
   };
   vm.runInContext(source, p.context);
@@ -5953,7 +5953,7 @@ test('ComposerQuotaDetails straight progress bars cover 0%, 1%, partial, and 100
   assert.equal(fill1[0].props.style.width, '1%');
   assert.equal(fill1[0].props.style.minWidth, 4);
 
-  p.context.__agyPowertools.dispose();
+  p.context.__agyToolkit.dispose();
 });
 
 test('Issue #114: pinOverview keeps Overview docked in narrow windows, mounts inline header Pin button, and cleans up cleanly', async () => {
@@ -6070,7 +6070,7 @@ test('Issue #114: pinOverview keeps Overview docked in narrow windows, mounts in
   };
   p.context.ReactDOM = {
     createRoot(mount) {
-      const kind = mount.dataset?.agyPowertoolsRoot || '';
+      const kind = mount.dataset?.agyToolkitRoot || '';
       rootMounts.set(kind, mount);
       return {
         render(el) { renderedByKind.set(kind, el); },
@@ -6086,18 +6086,18 @@ test('Issue #114: pinOverview keeps Overview docked in narrow windows, mounts in
     dispose() {}
   };
   p.context.__agyInitialSettings = { ...stored };
-  p.context.__agyPowertoolsHost = raw => {
+  p.context.__agyToolkitHost = raw => {
     const req = JSON.parse(raw);
     if (req.method === 'settings.set') {
       stored = { ...stored, ...req.settings };
-      queueMicrotask(() => p.context.__agyPowertoolsReceive(req.id, { ...stored }));
+      queueMicrotask(() => p.context.__agyToolkitReceive(req.id, { ...stored }));
       return;
     }
     if (req.method === 'settings.get') {
-      queueMicrotask(() => p.context.__agyPowertoolsReceive(req.id, { ...stored }));
+      queueMicrotask(() => p.context.__agyToolkitReceive(req.id, { ...stored }));
       return;
     }
-    queueMicrotask(() => p.context.__agyPowertoolsReceive(req.id, {}));
+    queueMicrotask(() => p.context.__agyToolkitReceive(req.id, {}));
   };
   p.document.querySelector = sel => (sel === '[data-testid="overview-panel"]' && overviewPresent) ? overviewPanel : null;
 
@@ -6137,7 +6137,7 @@ test('Issue #114: pinOverview keeps Overview docked in narrow windows, mounts in
     assert.equal(ovCalls.length, 0);
     assert.equal(ovState.breakpoint, 'small');
     assert.deepEqual(
-      headerFlex.children.map(c => c.dataset?.agyPowertoolsRoot || 'customize-trigger'),
+      headerFlex.children.map(c => c.dataset?.agyToolkitRoot || 'customize-trigger'),
       ['overview-pin', 'customize-trigger']
     );
     const insertsAfterInit = headerFlex.insertCount;
@@ -6255,7 +6255,7 @@ test('Issue #114: pinOverview keeps Overview docked in narrow windows, mounts in
     assert.equal(p.document.documentElement.hasAttribute('data-agy-pin-overview'), false);
     assert.equal(rootMounts.has('overview-pin'), false);
     assert.deepEqual(
-      headerFlex.children.map(c => c.dataset?.agyPowertoolsRoot || 'customize-trigger'),
+      headerFlex.children.map(c => c.dataset?.agyToolkitRoot || 'customize-trigger'),
       ['customize-trigger']
     );
 
@@ -6264,13 +6264,13 @@ test('Issue #114: pinOverview keeps Overview docked in narrow windows, mounts in
     assert.equal(p.document.documentElement.hasAttribute('data-agy-pin-overview'), true);
     assert.equal(rootMounts.has('overview-pin'), true);
 
-    p.context.__agyPowertools.dispose();
+    p.context.__agyToolkit.dispose();
     assert.equal(p.document.documentElement.hasAttribute('data-agy-pin-overview'), false);
     assert.equal(rootMounts.has('overview-pin'), false);
     assert.equal(winResizeListeners.size, 0);
   } finally {
     Date.now = origDateNow;
-    p.context.__agyPowertools?.dispose?.();
+    p.context.__agyToolkit?.dispose?.();
   }
 });
 
@@ -6504,8 +6504,8 @@ test('Beta AI backend RPCs: zero-byte injection when off, lazy beta.ensureLoaded
             const expr = String(params.expression || '');
             evalExprs.push(expr);
             if (expr.includes('navigator.userAgent')) return { result: { value: { ua: 'Antigravity/2.35.2', isHub: true, sshKind: '', sshHost: '', title: 'Antigravity' } } };
-            if (expr.startsWith('globalThis.__agyPowertoolsReceive?.(')) {
-              vm.runInNewContext(expr, { __agyPowertoolsReceive: (id, data) => { replies.set(id, JSON.parse(JSON.stringify(data))); } });
+            if (expr.startsWith('globalThis.__agyToolkitReceive?.(')) {
+              vm.runInNewContext(expr, { __agyToolkitReceive: (id, data) => { replies.set(id, JSON.parse(JSON.stringify(data))); } });
               return { result: { value: true } };
             }
             if (expr.startsWith('globalThis.__agyBetaTranslateDelta?.(')) {
@@ -6524,7 +6524,7 @@ test('Beta AI backend RPCs: zero-byte injection when off, lazy beta.ensureLoaded
     let seq = 1;
     const rpc = async (method, payload = {}) => {
       const id = seq++;
-      await receiveEvent({ method: 'Runtime.bindingCalled', params: { name: '__agyPowertoolsHost', executionContextId: 99, payload: JSON.stringify({ ...payload, id, method }) } });
+      await receiveEvent({ method: 'Runtime.bindingCalled', params: { name: '__agyToolkitHost', executionContextId: 99, payload: JSON.stringify({ ...payload, id, method }) } });
       return replies.get(id);
     };
 
@@ -6591,7 +6591,7 @@ test('Beta AI backend RPCs: zero-byte injection when off, lazy beta.ensureLoaded
     const holdId = seq++;
     const holdPromise = receiveEvent({
       method: 'Runtime.bindingCalled',
-      params: { name: '__agyPowertoolsHost', executionContextId: 99, payload: JSON.stringify({ id: holdId, method: 'beta.translateThinking', reqId: 'r-abort', text: 'HOLD_FOR_ABORT' }) }
+      params: { name: '__agyToolkitHost', executionContextId: 99, payload: JSON.stringify({ id: holdId, method: 'beta.translateThinking', reqId: 'r-abort', text: 'HOLD_FOR_ABORT' }) }
     });
     await new Promise(r => setImmediate(r));
     assert.equal(lastTranslateSignal.aborted, false);
@@ -6625,7 +6625,7 @@ test('Beta AI backend RPCs: zero-byte injection when off, lazy beta.ensureLoaded
     const discId = seq++;
     const discPromise = receiveEvent({
       method: 'Runtime.bindingCalled',
-      params: { name: '__agyPowertoolsHost', executionContextId: 99, payload: JSON.stringify({ id: discId, method: 'beta.predictIntent', reqId: 'p-disc', conversationId: 'c1', turnId: 'HOLD_DISCONNECT', turns: [{ user: 'a', assistant: 'b' }] }) }
+      params: { name: '__agyToolkitHost', executionContextId: 99, payload: JSON.stringify({ id: discId, method: 'beta.predictIntent', reqId: 'p-disc', conversationId: 'c1', turnId: 'HOLD_DISCONNECT', turns: [{ user: 'a', assistant: 'b' }] }) }
     });
     await new Promise(r => setImmediate(r));
     assert.equal(lastPredictSignal.aborted, false);
@@ -6662,15 +6662,15 @@ test('native-ui lazy-loads Beta AI only when a Beta toggle is enabled and dispos
   p.context.__agyPanels = value => { env = value; return { Page: () => null, Sidebar: () => null, dispose() {} }; };
   p.context.__agyNativeAdapter.installPage = () => true;
   p.context.__agyInitialSettings = { ...stored };
-  p.context.__agyPowertoolsHost = raw => {
+  p.context.__agyToolkitHost = raw => {
     const req = JSON.parse(raw);
     hostCalls.push(req);
     queueMicrotask(() => {
       if (req.method === 'settings.get') {
-        p.context.__agyPowertoolsReceive(req.id, { ...stored });
+        p.context.__agyToolkitReceive(req.id, { ...stored });
       } else if (req.method === 'settings.set') {
         stored = { ...stored, ...req.settings };
-        p.context.__agyPowertoolsReceive(req.id, { ...stored });
+        p.context.__agyToolkitReceive(req.id, { ...stored });
       } else if (req.method === 'beta.ensureLoaded') {
         p.context.__agyBetaAi = {
           mountBetaAi(args) {
@@ -6681,9 +6681,9 @@ test('native-ui lazy-loads Beta AI only when a Beta toggle is enabled and dispos
             };
           }
         };
-        p.context.__agyPowertoolsReceive(req.id, { ok: true });
+        p.context.__agyToolkitReceive(req.id, { ok: true });
       } else {
-        p.context.__agyPowertoolsReceive(req.id, { ok: true });
+        p.context.__agyToolkitReceive(req.id, { ok: true });
       }
     });
   };
@@ -6759,7 +6759,7 @@ test('native-ui lazy-loads Beta AI only when a Beta toggle is enabled and dispos
   assert.equal(hostCalls.filter(c => c.method === 'beta.ensureLoaded').length, 1);
 
   // Master dispose cleans up Beta AI controller
-  p.context.__agyPowertools.dispose();
+  p.context.__agyToolkit.dispose();
   assert.equal(disposeCalls, 2);
 });
 
@@ -7065,18 +7065,18 @@ test('Issue #136 dual composerQuotaWindow="both" renders exactly 1 trigger for a
   p.context.ReactDOM = {
     createRoot(mount) {
       return {
-        render(el) { if (mount.dataset?.agyPowertoolsRoot === 'ring') ringEl = el; },
+        render(el) { if (mount.dataset?.agyToolkitRoot === 'ring') ringEl = el; },
         unmount() {}
       };
     }
   };
   const settings = { enabled: true, composerQuota: true, composerQuotaWindow: 'both', contextRing: false, speedStats: false };
   p.context.__agyInitialSettings = { ...settings };
-  p.context.__agyPowertoolsHost = raw => {
+  p.context.__agyToolkitHost = raw => {
     const req = JSON.parse(raw);
     queueMicrotask(() => {
-      if (req.method === 'settings.get') p.context.__agyPowertoolsReceive(req.id, { ...settings });
-      else p.context.__agyPowertoolsReceive(req.id, {});
+      if (req.method === 'settings.get') p.context.__agyToolkitReceive(req.id, { ...settings });
+      else p.context.__agyToolkitReceive(req.id, {});
     });
   };
   vm.runInContext(source, p.context);
@@ -7101,7 +7101,7 @@ test('Issue #136 dual composerQuotaWindow="both" renders exactly 1 trigger for a
   assert.equal(triggers[0].props['data-testid'], 'agy-composer-quota-trigger');
   assert.equal(triggers[0].props['data-window'], '5h');
   assert.equal(triggers[0].props['data-percent'], '64');
-  p.context.__agyPowertools.dispose();
+  p.context.__agyToolkit.dispose();
 });
 
 test('Issue #124 floating update banner auto-recovers on VERSION_CHANGED (latest payload & force recheck) and supports pt-BR worked/updates patterns', async () => {
@@ -7162,17 +7162,17 @@ test('Issue #124 floating update banner auto-recovers on VERSION_CHANGED (latest
       setEnabled() {}, setStageUpdates() {}, setEfficientIO() {}, setContextLimit() {}, setSidebarProjectLimit() {},
       dispose() {}
     },
-    __agyPowertoolsHost: raw => {
+    __agyToolkitHost: raw => {
       const msg = JSON.parse(raw);
       calls.push(msg);
-      if (msg.method === 'settings.get') ctx.__agyPowertoolsReceive(msg.id, { ...settings });
+      if (msg.method === 'settings.get') ctx.__agyToolkitReceive(msg.id, { ...settings });
       else if (msg.method === 'update.autoCheck') {
         autoCheckCount++;
         const ver = autoCheckCount === 1 ? '2.97.0' : '2.99.2';
-        ctx.__agyPowertoolsReceive(msg.id, { status: 'available', version: ver, canInstall: true, dismissedVersion: '', releaseUrl: `https://github.com/test/repo/releases/tag/v${ver}` });
+        ctx.__agyToolkitReceive(msg.id, { status: 'available', version: ver, canInstall: true, dismissedVersion: '', releaseUrl: `https://github.com/test/repo/releases/tag/v${ver}` });
       } else if (msg.method === 'update.install') {
         if (installMode === 'latest-payload') {
-          ctx.__agyPowertoolsReceive(msg.id, {
+          ctx.__agyToolkitReceive(msg.id, {
             ok: false,
             status: 'failed',
             code: 'VERSION_CHANGED',
@@ -7180,10 +7180,10 @@ test('Issue #124 floating update banner auto-recovers on VERSION_CHANGED (latest
             latest: { status: 'available', version: '2.98.5', canInstall: true, dismissedVersion: '', releaseUrl: 'https://github.com/test/repo/releases/tag/v2.98.5' }
           });
         } else {
-          ctx.__agyPowertoolsReceive(msg.id, { error: '版本信息已变化，请重新检查' });
+          ctx.__agyToolkitReceive(msg.id, { error: '版本信息已变化，请重新检查' });
         }
       } else {
-        ctx.__agyPowertoolsReceive(msg.id, {});
+        ctx.__agyToolkitReceive(msg.id, {});
       }
     },
     MutationObserver: class { observe() {} disconnect() {} },
@@ -7207,7 +7207,7 @@ test('Issue #124 floating update banner auto-recovers on VERSION_CHANGED (latest
 
   // 2. Clicking install returns VERSION_CHANGED + latest (v2.98.5) -> banner immediately refreshes to v2.98.5
   await capturedEnv.installAvailableUpdate('2.97.0');
-  assert.equal(ctx.__agyPowertools.updateNotice.version, '2.98.5');
+  assert.equal(ctx.__agyToolkit.updateNotice.version, '2.98.5');
   assert.ok(walk(activeBanner(), n => n.dataset?.testid === 'agy-update-banner-version')?.textContent.includes('v2.98.5'));
   assert.equal(walk(activeBanner(), n => n.dataset?.testid === 'agy-update-banner-install')?.textContent, '立即更新');
 
@@ -7216,15 +7216,15 @@ test('Issue #124 floating update banner auto-recovers on VERSION_CHANGED (latest
   await capturedEnv.installAvailableUpdate('2.98.5');
   assert.equal(autoCheckCount, 2);
   assert.equal(calls.filter(c => c.method === 'update.autoCheck' && c.force === true).length, 2);
-  assert.equal(ctx.__agyPowertools.updateNotice.version, '2.99.2');
+  assert.equal(ctx.__agyToolkit.updateNotice.version, '2.99.2');
   assert.ok(walk(activeBanner(), n => n.dataset?.testid === 'agy-update-banner-version')?.textContent.includes('v2.99.2'));
 
   // 4. syncUpdateNotice directly syncs updateNotice and refreshes the floating banner
   capturedEnv.syncUpdateNotice({ status: 'available', version: '2.99.9', canInstall: true, dismissedVersion: '' });
-  assert.equal(ctx.__agyPowertools.updateNotice.version, '2.99.9');
+  assert.equal(ctx.__agyToolkit.updateNotice.version, '2.99.9');
   assert.ok(walk(activeBanner(), n => n.dataset?.testid === 'agy-update-banner-version')?.textContent.includes('v2.99.9'));
 
-  ctx.__agyPowertools.dispose();
+  ctx.__agyToolkit.dispose();
 });
 
 test('v2.17.2 native-ui: betaActivityTranslate default, 60s beta.translateBatch timeout, dispose clears __agyBetaAi, and Turkish (tr) duration/worked/updates wiring', async () => {
@@ -7328,7 +7328,7 @@ test('v2.17.2 native-ui: betaActivityTranslate default, 60s beta.translateBatch 
   p.context.ReactDOM = {
     createRoot(mount) {
       return {
-        render(el) { if (mount.dataset?.agyPowertoolsRoot === 'ring') ringEl = el; },
+        render(el) { if (mount.dataset?.agyToolkitRoot === 'ring') ringEl = el; },
         unmount() {}
       };
     }
@@ -7365,16 +7365,16 @@ test('v2.17.2 native-ui: betaActivityTranslate default, 60s beta.translateBatch 
     })
   });
   let storedSettings = { enabled: true, language: 'tr', timing: true, responseBranch: false, turnMeta: false, composerQuota: true, composerQuotaWindow: 'both', contextRing: false, speedStats: false };
-  p.context.__agyPowertoolsHost = raw => {
+  p.context.__agyToolkitHost = raw => {
     const req = JSON.parse(raw);
     queueMicrotask(() => {
       if (req.method === 'settings.get') {
-        p.context.__agyPowertoolsReceive(req.id, { ...storedSettings });
+        p.context.__agyToolkitReceive(req.id, { ...storedSettings });
       } else if (req.method === 'settings.set') {
         storedSettings = { ...storedSettings, ...req.settings };
-        p.context.__agyPowertoolsReceive(req.id, { ...storedSettings });
+        p.context.__agyToolkitReceive(req.id, { ...storedSettings });
       } else if (req.method === 'state') {
-        p.context.__agyPowertoolsReceive(req.id, {
+        p.context.__agyToolkitReceive(req.id, {
           conversationId: 'conv-tr-1',
           turns: [
             { turnNumber: 1, stepIndexStart: 0, stepIndexEnd: 5, status: 'complete', completedAtIso: '2026-11-28T10:00:00Z', durationMs: 3723_000, toolCalls: [], requests: [] },
@@ -7387,9 +7387,9 @@ test('v2.17.2 native-ui: betaActivityTranslate default, 60s beta.translateBatch 
         p.context.__agyBetaAi = {
           mountBetaAi: () => ({ sync() {}, dispose() { betaDisposeCalls++; } })
         };
-        p.context.__agyPowertoolsReceive(req.id, { ok: true });
+        p.context.__agyToolkitReceive(req.id, { ok: true });
       } else {
-        p.context.__agyPowertoolsReceive(req.id, { ok: true });
+        p.context.__agyToolkitReceive(req.id, { ok: true });
       }
     });
   };
@@ -7401,7 +7401,7 @@ test('v2.17.2 native-ui: betaActivityTranslate default, 60s beta.translateBatch 
 
   // Verify default betaActivityTranslate is false
   assert.equal(env.options().betaActivityTranslate, false);
-  assert.equal(p.context.__agyPowertools.settings.betaActivityTranslate, false);
+  assert.equal(p.context.__agyToolkit.settings.betaActivityTranslate, false);
 
   // Verify beta.translateBatch uses 60000ms timeout
   timeouts.length = 0;
@@ -7437,7 +7437,7 @@ test('v2.17.2 native-ui: betaActivityTranslate default, 60s beta.translateBatch 
   await new Promise(r => setImmediate(r));
   await new Promise(r => setImmediate(r));
   assert.ok(p.context.__agyBetaAi, 'Expected __agyBetaAi loaded before dispose');
-  p.context.__agyPowertools.dispose();
+  p.context.__agyToolkit.dispose();
   assert.equal(betaDisposeCalls, 1);
   assert.equal(p.context.__agyBetaAi, undefined, 'dispose() must delete globalThis.__agyBetaAi');
 });
@@ -7485,7 +7485,7 @@ test('PR #149 cherry-picks: ContextDetails hover-linked segments + 2-color step 
     createRoot(mount) {
       return {
         render(tree) {
-          if (mount.dataset?.agyPowertoolsRoot === 'ring') lastRingEl = tree;
+          if (mount.dataset?.agyToolkitRoot === 'ring') lastRingEl = tree;
         },
         unmount() {}
       };
@@ -7548,15 +7548,15 @@ test('PR #149 cherry-picks: ContextDetails hover-linked segments + 2-color step 
     requests,
     errors: []
   };
-  p.context.__agyPowertoolsHost = raw => {
+  p.context.__agyToolkitHost = raw => {
     const req = JSON.parse(raw);
     queueMicrotask(() => {
       if (req.method === 'settings.get') {
-        p.context.__agyPowertoolsReceive(req.id, { enabled: true, contextRing: true, speedStats: true, language: 'zh-CN' });
+        p.context.__agyToolkitReceive(req.id, { enabled: true, contextRing: true, speedStats: true, language: 'zh-CN' });
       } else if (req.method === 'state') {
-        p.context.__agyPowertoolsReceive(req.id, JSON.parse(JSON.stringify(sampleState)));
+        p.context.__agyToolkitReceive(req.id, JSON.parse(JSON.stringify(sampleState)));
       } else {
-        p.context.__agyPowertoolsReceive(req.id, { ok: true });
+        p.context.__agyToolkitReceive(req.id, { ok: true });
       }
     });
   };
@@ -7682,5 +7682,5 @@ test('PR #149 cherry-picks: ContextDetails hover-linked segments + 2-color step 
   statsTree = renderSlot('stats', statsDetailsEl);
   assert.equal(findAll(statsTree, n => n.props?.['data-testid'] === 'agy-spark-crosshair').length, 0);
 
-  p.context.__agyPowertools.dispose();
+  p.context.__agyToolkit.dispose();
 });

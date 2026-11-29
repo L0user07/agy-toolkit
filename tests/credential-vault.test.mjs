@@ -25,7 +25,7 @@ import {
 } from '../lib/credential-vault.mjs';
 
 test('vaultTargetFor validates account IDs and rejects invalid or injection-like names', () => {
-  assert.equal(vaultTargetFor('acct-123_ab'), 'agy-powertools:account:acct-123_ab');
+  assert.equal(vaultTargetFor('acct-123_ab'), 'agy-toolkit:account:acct-123_ab');
   for (const bad of ['', '   ', '../etc', 'a b', 'acct:1', 'a"b', 'x'.repeat(65)]) {
     assert.throws(() => vaultTargetFor(bad), /账号标识/);
   }
@@ -47,16 +47,16 @@ test('Windows credential vault passes target names via environment variables and
   assert.equal(vault.hasSaved('acct-1'), true);
   assert.deepEqual(vault.inspectSaved('acct-1'), { exists: true, hash: 'AABBCCDDEEFF' });
   assert.equal(calls[0].cmd, 'powershell.exe');
-  assert.equal(calls[0].env.AGY_CRED_SRC, 'agy-powertools:account:acct-1');
+  assert.equal(calls[0].env.AGY_CRED_SRC, 'agy-toolkit:account:acct-1');
 
   const saved = vault.saveActiveTo('acct-1');
   assert.deepEqual(saved, { ok: true, bytes: 512, hash: 'AABBCCDDEEFF' });
   assert.equal(calls[2].env.AGY_CRED_SRC, ACTIVE_TARGET);
-  assert.equal(calls[2].env.AGY_CRED_DST, 'agy-powertools:account:acct-1');
+  assert.equal(calls[2].env.AGY_CRED_DST, 'agy-toolkit:account:acct-1');
 
   const restored = vault.restoreToActive('acct-1');
   assert.deepEqual(restored, { ok: true, bytes: 512, hash: 'AABBCCDDEEFF' });
-  assert.equal(calls[3].env.AGY_CRED_SRC, 'agy-powertools:account:acct-1');
+  assert.equal(calls[3].env.AGY_CRED_SRC, 'agy-toolkit:account:acct-1');
   assert.equal(calls[3].env.AGY_CRED_DST, ACTIVE_TARGET);
   assert.equal(calls[3].env.AGY_CRED_USER, ACTIVE_USERNAME);
 
@@ -80,7 +80,7 @@ test('macOS and Linux credential vaults use stdin pipes for secrets and never pa
   assert.equal(macCalls[1].cmd, '/usr/bin/security');
   assert.equal(macCalls[2].args[0], '-i');
   assert.equal(macCalls[2].args.includes('secret-refresh-token'), false);
-  assert.ok(String(macCalls[2].input).includes('agy-powertools-account'));
+  assert.ok(String(macCalls[2].input).includes('agy-toolkit-account'));
 
   const linuxCalls = [];
   const linuxVault = createCredentialVault({
@@ -475,7 +475,7 @@ test('macOS credential vault keeps secrets out of argv across small, medium (2.6
   assert.equal(midWrite.cmd, '/usr/bin/security');
   assert.deepEqual(midWrite.args, ['-i']);
   assert.ok(String(midWrite.input).includes(" -w '"));
-  assert.equal(store.get('agy-powertools-account\0acct-mid'), mediumSecret);
+  assert.equal(store.get('agy-toolkit-account\0acct-mid'), mediumSecret);
 
   // 3. Oversized (> 4 KB) payload uses `/usr/bin/osascript -l JavaScript` via stdin, never leaking secret/hex/base64 into argv
   store.set('gemini\0antigravity', bigSecret);
@@ -582,7 +582,7 @@ test('large Keychain writes fail closed when the reader, ACL, partition or prote
 
 if (process.platform === 'darwin') {
   test('live macOS Keychain round-trip verifies 2.6KB security -i -w and >4KB JXA Security.framework create/read/update/read', async t => {
-    const service = `agy-powertools-ci-test-${process.pid}-${Date.now()}`;
+    const service = `agy-toolkit-ci-test-${process.pid}-${Date.now()}`;
     const midAccount = 'medium-payload';
     const largeAccount = 'large-payload';
     const midPayload = JSON.stringify({
@@ -650,14 +650,14 @@ if (process.platform === 'darwin') {
 }
 
 test('secretTargetFor generates deterministic SHA-256 keys under SECRET_SERVICE isolated from account OAuth slots', () => {
-  assert.equal(SECRET_SERVICE, 'agy-powertools-secret');
-  const expectedOpenAi = `agy-powertools-secret:${createHash('sha256').update('ai:openai', 'utf8').digest('hex').slice(0, 32)}`;
+  assert.equal(SECRET_SERVICE, 'agy-toolkit-secret');
+  const expectedOpenAi = `agy-toolkit-secret:${createHash('sha256').update('ai:openai', 'utf8').digest('hex').slice(0, 32)}`;
   assert.equal(secretTargetFor('ai:openai'), expectedOpenAi);
   assert.equal(secretTargetFor('  ai:openai  '), expectedOpenAi);
   assert.notEqual(secretTargetFor('ai:openai'), secretTargetFor('ai:anthropic'));
   assert.equal(
     secretTargetFor('ai:openai', { wslDistro: 'Ubuntu-24.04' }),
-    `agy-powertools-secret:wsl:Ubuntu-24.04:${createHash('sha256').update('ai:openai', 'utf8').digest('hex').slice(0, 32)}`
+    `agy-toolkit-secret:wsl:Ubuntu-24.04:${createHash('sha256').update('ai:openai', 'utf8').digest('hex').slice(0, 32)}`
   );
 
   // Even hostile scope keys matching account targets stay strictly isolated under SECRET_SERVICE

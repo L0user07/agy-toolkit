@@ -331,7 +331,7 @@
   // Verified Antigravity 2.0 / 2.34.0 / 2.35.1 Hub + VS Code Workbench Selectors
   // Explicit exclusions protect sibling plugins and modal/menu/popover overlays.
   var SIBLING_EXCLUDE =
-    ':not([data-agy-powertools-root]):not([data-agy-management-page]):not(#gemini-neko-pet-root):not(#gemini-neko-observer-modal):not(#gemini-neko-stats-bar):not(#ag-context-meter):not(#ag-usage-monitor-capsule):not(#ag-usage-monitor-portal):not(#deck-metrics-strip):not(#agy-prism-popover):not(#' +
+    ':not([data-agy-toolkit-root]):not([data-agy-management-page]):not(#gemini-neko-pet-root):not(#gemini-neko-observer-modal):not(#gemini-neko-stats-bar):not(#ag-context-meter):not(#ag-usage-monitor-capsule):not(#ag-usage-monitor-portal):not(#deck-metrics-strip):not(#agy-prism-popover):not(#' +
     STAGE_ID +
     '):not(#' +
     WCO_PILL_ID +
@@ -340,7 +340,7 @@
     '):not(#' + INTRO_OVERLAY_ID + '):not(#agy-prism-inspector-overlay):not(#agy-prism-inspector-hud):not(.settings-modal-backdrop):not(.settings-modal-container):not([data-testid="modal-backdrop"]):not([data-testid="media-modal"]):not(.agy-dialog):not([role="dialog"]):not([role="alertdialog"]):not([role="menu"]):not([role="listbox"]):not([role="tooltip"])';
 
   var SIBLING_DESCENDANT_EXCLUDE =
-    ':not([data-agy-powertools-root]):not([data-agy-powertools-root] *)' +
+    ':not([data-agy-toolkit-root]):not([data-agy-toolkit-root] *)' +
     ':not([data-agy-management-page]):not([data-agy-management-page] *)' +
     ':not(#agy-prism-pill):not(#agy-prism-pill *)' +
     ':not(#gemini-neko-pet-root):not(#gemini-neko-pet-root *)' +

@@ -210,7 +210,7 @@ export function resolveDefaultPrismDataDir(explicitDir = '') {
   const appDataRoot = process.env.ANTIGRAVITY_APP_DATA_DIR?.trim()
     ? resolve(process.env.ANTIGRAVITY_APP_DATA_DIR.trim())
     : join(homedir(), '.gemini', 'antigravity');
-  return join(appDataRoot, 'sidecar_data', 'agy-powertools', 'prism_studio', 'data');
+  return join(appDataRoot, 'sidecar_data', 'agy-toolkit', 'prism_studio', 'data');
 }
 
 function copyDirectoryFilesNonDestructive(sourceDir, targetDir, filterFn) {

@@ -252,7 +252,7 @@ test('macOS relaunch script uses staged graceful shutdown, monitors full Content
         AGY_PROXY_URL: 'http://127.0.0.1:7890',
         AGY_RELAUNCH_STALE: '1',
         AGY_ONBOARDING_EMAIL: 'stale@example.com',
-        AGY_POWERTOOLS_VERSION: '2.17.0',
+        AGY_TOOLKIT_VERSION: '2.17.0',
         USER_CUSTOM_KEEP: 'ok'
       },
       spawnProcess(cmd, args, opts) { spawned.push({ cmd, args, opts }); return { unref() {} }; }
@@ -269,7 +269,7 @@ test('macOS relaunch script uses staged graceful shutdown, monitors full Content
     assert.equal(spawned[0].opts.env.AGY_PROXY_URL, undefined);
     assert.equal(spawned[0].opts.env.AGY_RELAUNCH_STALE, undefined);
     assert.equal(spawned[0].opts.env.AGY_ONBOARDING_EMAIL, undefined);
-    assert.equal(spawned[0].opts.env.AGY_POWERTOOLS_VERSION, undefined);
+    assert.equal(spawned[0].opts.env.AGY_TOOLKIT_VERSION, undefined);
     assert.equal(spawned[0].opts.env.USER_CUSTOM_KEEP, 'ok');
     assert.equal(spawned[0].opts.env.AGY_RELAUNCH_TARGET, appBundle);
 
@@ -370,7 +370,7 @@ test('Sidecar Aux Pane Web UI serves post-update prompt copy, enforces token aut
     }),
     onRelaunch: async () => { relaunched++; return { scheduled: true }; },
     onSetSettings: async patch => { savedMacAuto = Boolean(patch.macAutoRelaunch); return { macAutoRelaunch: savedMacAuto }; },
-    onCheckUpdate: async () => { checked++; return { status: 'available', version: '2.13.1', canInstall: true, releaseUrl: 'https://github.com/WhiteBr1ck/agy-powertools/releases/tag/v2.13.1' }; },
+    onCheckUpdate: async () => { checked++; return { status: 'available', version: '2.13.1', canInstall: true, releaseUrl: 'https://github.com/WhiteBr1ck/agy-toolkit/releases/tag/v2.13.1' }; },
     onInstallUpdate: async ({ version }) => { installedVer = version; return { status: 'preparing', version }; },
     onUpdateStatus: async () => ({ status: installedVer ? 'installing' : 'idle', version: installedVer })
   });
@@ -1118,13 +1118,13 @@ test('relaunch scripts escalate lingering POSIX processes to SIGKILL, resolve Li
     const linScript = linSpawned[0].args[1];
     assert.ok(linScript.includes('index($0, " --type=") == 0 && index($0, " --import=") == 0'));
     assert.ok(linScript.includes('kill -KILL $rem_pids'));
-    assert.ok(linScript.includes('if [ -n "$AGY_POWERTOOLS_PROXY_SPEC" ]; then unset HTTP_PROXY'));
+    assert.ok(linScript.includes('if [ -n "$AGY_TOOLKIT_PROXY_SPEC" ]; then unset HTTP_PROXY'));
     assert.ok(linScript.includes('unset AGY_RELAUNCH_TARGET AGY_RELAUNCH_REAL'));
     if (process.platform !== 'win32') {
       assert.equal(spawnSync('sh', ['-n', '-c', linScript], { encoding: 'utf8' }).status, 0);
     }
 
-    // 2. macOS: signals main Electron process first, drains full Contents/ tree, escalates lingering processes to SIGKILL, and guards proxy unset behind AGY_POWERTOOLS_PROXY_SPEC
+    // 2. macOS: signals main Electron process first, drains full Contents/ tree, escalates lingering processes to SIGKILL, and guards proxy unset behind AGY_TOOLKIT_PROXY_SPEC
     const macApp = join(root, 'Antigravity.app');
     mkdirSync(join(macApp, 'Contents', 'Resources', 'bin'), { recursive: true });
     const macLs = join(macApp, 'Contents', 'Resources', 'bin', 'language_server');
@@ -1143,12 +1143,12 @@ test('relaunch scripts escalate lingering POSIX processes to SIGKILL, resolve Li
     assert.ok(macScript.includes('kill -KILL $pids'));
     assert.ok(macScript.includes('$AGY_RELAUNCH_TARGET/Contents/'));
     assert.ok(!macScript.includes('/usr/bin/open -n'));
-    assert.ok(macScript.includes('if [ -n "$AGY_POWERTOOLS_PROXY_SPEC" ]; then unset HTTP_PROXY'));
+    assert.ok(macScript.includes('if [ -n "$AGY_TOOLKIT_PROXY_SPEC" ]; then unset HTTP_PROXY'));
     if (process.platform !== 'win32') {
       assert.equal(spawnSync('sh', ['-n', '-c', macScript], { encoding: 'utf8' }).status, 0);
     }
 
-    // 3. Windows: writes proxyEnabled=false and proxyEnv=null so relaunch-worker preserves user system proxy when AGY_POWERTOOLS_PROXY_SPEC is absent
+    // 3. Windows: writes proxyEnabled=false and proxyEnv=null so relaunch-worker preserves user system proxy when AGY_TOOLKIT_PROXY_SPEC is absent
     const winExe = join(root, 'AppData', 'Local', 'Programs', 'antigravity', 'Antigravity.exe');
     mkdirSync(join(root, 'AppData', 'Local', 'Programs', 'antigravity'), { recursive: true });
     writeFileSync(winExe, '');
@@ -1172,7 +1172,7 @@ test('relaunch scripts escalate lingering POSIX processes to SIGKILL, resolve Li
 test('Windows relaunch uses AV-clean static explorer-cmd / node-worker architecture (zero PowerShell/.ps1/.lnk) with proxy, onboarding sync, and legacy cleanup (Issues #53, #59 & #61)', async () => {
   const root = mkdtempSync(join(tmpdir(), 'agy-win-relaunch-53-'));
   try {
-    const stdDataDir = join(root, '.gemini', 'antigravity', 'plugin_data', 'agy-powertools');
+    const stdDataDir = join(root, '.gemini', 'antigravity', 'plugin_data', 'agy-toolkit');
     mkdirSync(stdDataDir, { recursive: true });
     writeFileSync(join(stdDataDir, 'settings.json'), JSON.stringify({
       proxyEnabled: true,
@@ -1653,7 +1653,7 @@ test('scripts/launch-macos.mjs builds live-config plans, scrubs env, uses open -
     const clearedPlan = buildMacDirectLaunchPlan({ platform: 'darwin', home, dataDir, sourceApp: app, env: onPlan.env });
     assert.equal(clearedPlan.usesEnvFlags, false);
     assert.equal(clearedPlan.env.HTTPS_PROXY, undefined);
-    assert.equal(clearedPlan.env.AGY_POWERTOOLS_PROXY_SPEC, undefined);
+    assert.equal(clearedPlan.env.AGY_TOOLKIT_PROXY_SPEC, undefined);
     assert.equal(clearedPlan.env.GODEBUG, undefined);
     assert.equal(inspectProxyRuntime(disabledSettings, clearedPlan.env).reason, 'disabled');
 
@@ -1768,7 +1768,7 @@ test('macOS opt-in direct launcher .app API creates, inspects, reveals, preserve
   try {
     const home = join(root, 'home');
     const dataDir = join(root, 'data');
-    const pluginDir = join(home, '.gemini', 'config', 'plugins', 'agy-powertools');
+    const pluginDir = join(home, '.gemini', 'config', 'plugins', 'agy-toolkit');
     mkdirSync(dataDir, { recursive: true });
     mkdirSync(join(pluginDir, 'scripts'), { recursive: true });
 
@@ -1807,7 +1807,7 @@ test('macOS opt-in direct launcher .app API creates, inspects, reveals, preserve
     assert.equal(before.optIn, false);
     assert.equal(before.sourceApp, sourceApp);
     assert.equal(before.iconUpToDate, false);
-    assert.equal(before.cliCommand, 'node "$HOME/.gemini/config/plugins/agy-powertools/scripts/launch-macos.mjs"');
+    assert.equal(before.cliCommand, 'node "$HOME/.gemini/config/plugins/agy-toolkit/scripts/launch-macos.mjs"');
 
     // Create opt-in launcher .app
     const createCmds = [];
@@ -1839,7 +1839,7 @@ test('macOS opt-in direct launcher .app API creates, inspects, reveals, preserve
     assert.ok(plist.includes('<key>CFBundleIconFile</key>\n  <string>icon</string>'));
     assert.ok(plist.includes('<key>LSUIElement</key>\n  <true/>'));
 
-    const marker = readFileSync(join(expectedAppPath, 'Contents', 'Resources', '.agy-powertools-launcher'), 'utf8').trim();
+    const marker = readFileSync(join(expectedAppPath, 'Contents', 'Resources', '.agy-toolkit-launcher'), 'utf8').trim();
     assert.equal(marker, MAC_DIRECT_LAUNCHER_BUNDLE_ID);
     assert.deepEqual(readFileSync(join(expectedAppPath, 'Contents', 'Resources', 'icon.icns')), Buffer.from('ICNS_V1_DATA'));
 
@@ -2158,9 +2158,9 @@ test('scheduleRelaunchWithDebugPort keeps native Windows jobs free of wslMode/--
       spawnProcess(cmd, args, opts) { wslSpawn = { cmd, args, opts }; return { unref() {} }; }
     });
     assert.equal(wslRes.proxyActive, true);
-    assert.equal(wslSpawn.args[0], 'C:\\Users\\dev\\AppData\\Local\\Temp\\agy-powertools-relaunch-worker.mjs');
+    assert.equal(wslSpawn.args[0], 'C:\\Users\\dev\\AppData\\Local\\Temp\\agy-toolkit-relaunch-worker.mjs');
     assert.equal(wslSpawn.opts.cwd, winTempDir);
-    const wslJob = JSON.parse(readFileSync(join(winTempDir, 'agy-powertools-relaunch-job.json'), 'utf8'));
+    const wslJob = JSON.parse(readFileSync(join(winTempDir, 'agy-toolkit-relaunch-job.json'), 'utf8'));
     assert.equal(wslJob.wslMode, true);
     assert.equal(wslJob.forceHttp1, false);
     assert.equal(wslJob.proxyEnv.GODEBUG, undefined);
